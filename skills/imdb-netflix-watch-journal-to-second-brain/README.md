@@ -93,9 +93,9 @@ After the first run the skill offers a weekly update. If you say yes, Claude cre
 |---|---|
 | New viewing history | Netflix, "Download all" |
 | What you have not finished | "Continue Watching" on Netflix, Disney+ and other services you name |
-| Ratings | a new IMDb export, when you save one |
+| Your IMDb list and ratings | IMDb, watchlist export |
 | The journal page | rebuilt from the journal |
-| Optional: new titles on your IMDb watchlist | IMDb, only if you ask for it |
+| Optional: add new titles to your IMDb watchlist | IMDb, only if you ask for it |
 
 It never types a password, never removes, hides or rates anything, and uncertain titles still wait for your check. Reading a service with a browser assistant is between you and that service, so check its terms.
 

@@ -39,7 +39,7 @@ Needs a browser you can use in which the user is already signed in (for example 
 
 1. **Netflix history.** Open the viewing activity page, use "Download all", then run `netflix` on the new CSV. Titles already in the journal are not added twice.
 2. **Unfinished titles.** Read the "Continue Watching" row on Netflix, Disney+ and any other service the user named. Write one JSON file, one key per service, then run `unfinished`. If a row could not be read, leave that service out of the file, so its old notes stay.
-3. **IMDb ratings.** If the user saves a new IMDb export, run `imdb` on it.
+3. **IMDb list.** In the browser, export the user's watchlist from IMDb, wait until it is ready on the Exports page, download it and run `imdb` on the file.
 4. **Page.** Run `enrich`, then `html`.
 5. **IMDb watchlist, only if the user asked for it.** For titles added in this run, open the IMDb title page, check that name and year match, and add it to the watchlist. Never rate.
 6. **Report** what was added, what is marked unfinished, what waits for a check and what could not be read.

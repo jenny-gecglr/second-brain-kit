@@ -31,7 +31,20 @@ One rule above all: nothing is invented. A title goes into the tables only when 
 5. **The user checks `JOURNAL/Review.md`.** Show the list. Only the user puts `x` (accept) or `-` (leave out). Then run `approve --journal JOURNAL`.
 6. **Optional:** `imdb`, `unfinished`, `enrich`, then `html`.
 7. **Report** the numbers the script printed: added, updated, waiting.
-8. **Offer a weekly update.** Ask: "Shall I set this up to run once a week?" Only after a yes, and after the user picks the day, the time and the folder where new exports are saved, create a scheduled task with your app's scheduler. Each run processes any new export in that folder, rebuilds the page and reports what was added and what waits for a check; with no new export it only reminds the user to download one. The task never signs in to a service, never downloads anything and never accepts an uncertain title.
+8. **Offer the weekly update.** Ask: "Shall I set this up to run once a week?" Only after a yes, and after the user picks the day and the time, create a scheduled task with your app's scheduler. Write the steps below into the task, keeping only the parts the user agreed to.
+
+## Weekly update
+
+Needs a browser you can use in which the user is already signed in (for example Claude in Chrome). If a service asks to sign in, skip it and say so; never type a password or a code.
+
+1. **Netflix history.** Open the viewing activity page, use "Download all", then run `netflix` on the new CSV. Titles already in the journal are not added twice.
+2. **Unfinished titles.** Read the "Continue Watching" row on Netflix, Disney+ and any other service the user named. Write one JSON file, one key per service, then run `unfinished`. If a row could not be read, leave that service out of the file, so its old notes stay.
+3. **IMDb ratings.** If the user saves a new IMDb export, run `imdb` on it.
+4. **Page.** Run `enrich`, then `html`.
+5. **IMDb watchlist, only if the user asked for it.** For titles added in this run, open the IMDb title page, check that name and year match, and add it to the watchlist. Never rate.
+6. **Report** what was added, what is marked unfinished, what waits for a check and what could not be read.
+
+Never press remove, hide, rate or "clear all" on any service, and never accept an uncertain title for the user.
 
 ## Never
 

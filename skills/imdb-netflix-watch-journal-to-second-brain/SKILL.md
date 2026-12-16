@@ -31,6 +31,7 @@ One rule above all: nothing is invented. A title goes into the tables only when 
 5. **The user checks `JOURNAL/Review.md`.** Show the list. Only the user puts `x` (accept) or `-` (leave out). Then run `approve --journal JOURNAL`.
 6. **Optional:** `imdb`, `unfinished`, `enrich`, then `html`.
 7. **Report** the numbers the script printed: added, updated, waiting.
+8. **Offer a weekly update.** Ask: "Shall I set this up to run once a week?" Only after a yes, and after the user picks the day, the time and the folder where new exports are saved, create a scheduled task with your app's scheduler. Each run processes any new export in that folder, rebuilds the page and reports what was added and what waits for a check; with no new export it only reminds the user to download one. The task never signs in to a service, never downloads anything and never accepts an uncertain title.
 
 ## Never
 

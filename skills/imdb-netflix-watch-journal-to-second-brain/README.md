@@ -85,6 +85,10 @@ python -B -X utf8 scripts/watch_journal.py netflix NetflixViewingHistory.csv --j
 
 The first run without hints puts every title in the review list and writes `hints_needed.txt`, a ready request you can fill in by hand or give to a model. Run again with `--hints`.
 
+## Keep it up to date every week
+
+After the first run the skill asks whether it should repeat weekly. If you say yes, you choose the day, the time and the folder for your exports, and Claude creates a scheduled task. Running the same export again adds nothing twice. You still download the exports yourself, and uncertain titles still wait for your check.
+
 ## Options
 
 | Command or option | What it does |

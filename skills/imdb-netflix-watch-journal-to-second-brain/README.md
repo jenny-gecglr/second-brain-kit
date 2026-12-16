@@ -6,6 +6,10 @@
 
 ## See it in ten seconds
 
+![The author's watch journal: a grid of posters with ratings](examples/journal_page.jpg)
+
+The author's own journal page, with over a thousand titles. It has extras of its own; the page this skill builds is simpler. Posters and title data: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.
+
 The invented sample in `examples/`, nine export rows:
 
 ```

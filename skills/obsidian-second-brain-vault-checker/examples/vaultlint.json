@@ -1,0 +1,17 @@
+{
+  "wiki_dir": "wiki",
+  "raw_dir": "raw",
+  "index": "wiki/index.md",
+  "log": "wiki/log.md",
+  "root_allowed": ["AGENTS.md", "CLAUDE.md", "README.md", "Welcome.md"],
+  "required_fields": {
+    "wiki": ["type"],
+    "wiki/decisions": ["date", "status"]
+  },
+  "work_dirs": ["outputs", "projects"],
+  "dated_names_allowed": ["daily", "journal"],
+  "unverified_marker": "[UNVERIFIED]",
+  "short_note_chars": 80,
+  "ignore": ["templates/*"],
+  "disabled_rules": []
+}

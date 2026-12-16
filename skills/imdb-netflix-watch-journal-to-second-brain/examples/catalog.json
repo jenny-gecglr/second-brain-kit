@@ -1,0 +1,12 @@
+{
+  "note": "Invented titles. This file stands in for an online catalog in the examples and tests.",
+  "titles": [
+    {"id": 101, "kind": "film", "title": "The Copper Lighthouse", "year": "2019", "imdb_id": "tt9999101", "popularity": 8},
+    {"id": 102, "kind": "series", "title": "Harbor Nine", "year": "2022", "imdb_id": "tt9999102", "popularity": 9},
+    {"id": 103, "kind": "film", "title": "Glass Meridian", "year": "1998", "imdb_id": "tt9999103", "popularity": 7},
+    {"id": 104, "kind": "film", "title": "Glass Meridian", "year": "2021", "imdb_id": "tt9999104", "popularity": 3},
+    {"id": 105, "kind": "film", "title": "The Paper Orchard", "year": "2017", "titles": ["Jardin de Papier"], "local_title": "Jardin de Papier", "imdb_id": "tt9999105", "popularity": 5},
+    {"id": 106, "kind": "film", "title": "Marigold Night Shift", "year": "2016", "imdb_id": "tt9999106", "popularity": 4},
+    {"id": 107, "kind": "series", "title": "Salt and Ledger", "year": "2020", "imdb_id": "tt9999107", "popularity": 6}
+  ]
+}

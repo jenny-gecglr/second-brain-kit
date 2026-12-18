@@ -2,6 +2,8 @@
 
 **Find what your agent broke in your Obsidian vault, without spending tokens to read it.**
 
+*Python CLI and Claude Code skill*
+
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg) ![Claude Code skill](https://img.shields.io/badge/Claude%20Code-skill-582377.svg) ![Language: Python](https://img.shields.io/badge/language-Python-1F3026.svg)
 
 ## See it in ten seconds

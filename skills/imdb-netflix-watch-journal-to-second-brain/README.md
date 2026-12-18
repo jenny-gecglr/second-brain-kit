@@ -1,6 +1,8 @@
-# imdb-netflix-watch-journal-to-second-brain
+# Watch History Journal
 
 **Turn your viewing history into a private journal where nothing is guessed.**
+
+*Python CLI and Claude Code skill*
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg) ![Claude Code skill](https://img.shields.io/badge/Claude%20Code-skill-582377.svg) ![Language: Python](https://img.shields.io/badge/language-Python-1F3026.svg)
 

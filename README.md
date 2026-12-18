@@ -4,6 +4,8 @@
 
 **A kit of 3 Claude Code skills that together keep the notes your AI agent works with honest: find what it broke, hand over to the next session and log what you watched.**
 
+*Collection of Claude Code skills, each with a Python CLI*
+
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg) ![Claude Code skills](https://img.shields.io/badge/Claude%20Code-3%20skills-582377.svg)
 
 ## The skills

@@ -4,9 +4,7 @@
 
 *Python CLI and Claude Code skill*
 
-![License: MIT](https://img.shields.io/badge/License-MIT-green.svg) ![Claude Code skill](https://img.shields.io/badge/Claude%20Code-skill-582377.svg) ![Language: Python](https://img.shields.io/badge/language-Python-1F3026.svg)
-
-## See it in ten seconds
+It checks a Markdown vault that an AI agent keeps for you: broken links, edited source files, future dates, and work that never reached the log. It only reads, and it makes no model calls.
 
 Output for the demo vault that `scripts/make_demo_vault.py` builds (shortened after the sixth rule):
 
@@ -40,52 +38,31 @@ MISSING  outputs/seed-order | newest file 2026-12-13 | last log never | outputs/
 RESULT: 1 folder(s) with work that the log does not mention
 ```
 
-## Why this exists
+**Needs:** Python 3. Obsidian does not have to be installed or open; the vault is plain files.
 
-A vault that an agent maintains grows faster than anyone reads it. The damage is quiet: a link to a note that was never created, a source file "tidied up", a tag made from a hex colour, a day of work with no log line. These are mechanical questions, so a script should answer them. The rules come from a vault kept with an agent: source files in `raw/` are never edited, finished notes live in `wiki/`, and each piece of work leaves a line in a log.
+![License: MIT](https://img.shields.io/badge/License-MIT-green.svg) ![Claude Code skill](https://img.shields.io/badge/Claude%20Code-skill-582377.svg) ![Language: Python](https://img.shields.io/badge/language-Python-1F3026.svg)
 
-## How it works
+## Try it on a demo vault
 
-```mermaid
-%%{init: {"theme":"base","themeVariables":{"fontFamily":"Georgia, serif","primaryColor":"#1F3026","primaryTextColor":"#C7B3A3","primaryBorderColor":"#8F8E66","lineColor":"#8F8E66","edgeLabelBackground":"#1F3026","tertiaryTextColor":"#C7B3A3"}}}%%
-flowchart LR
-    V["Vault folder"]:::cBase --> S["vault_lint.py check"]:::cTool
-    V --> U["vault_lint.py unlogged"]:::cTool
-    C[".vaultlint.json (optional)"]:::cBase --> S
-    M[".vaultlint-raw.json snapshot"]:::cBase --> S
-    S --> R["errors, warnings, info, not checked"]:::cOut
-    U --> W["work with no log line"]:::cOut
-    R --> H{"You approve each fix"}:::cGate
-    W --> H
-    H --> F["Fix, then run again"]:::cBase
-    classDef cBase fill:#1F3026,stroke:#8F8E66,color:#C7B3A3,stroke-width:1.5px
-    classDef cGate fill:#582377,stroke:#A3787B,color:#E6D9CC,stroke-width:1.5px
-    classDef cTool fill:#C7B3A3,stroke:#8F8E66,color:#1D0C15,stroke-width:1.5px
-    classDef cOut fill:#77732C,stroke:#C7B3A3,color:#F2E8DD,stroke-width:1.5px
-```
+The first command builds a small vault that is broken on purpose, the second checks it:
 
-`check` runs two groups of rules in one pass (`vault_lint.py rules` lists all 21):
-
-| Group | Rules |
-|---|---|
-| Structure | `broken-link`, `empty-file`, `raw-changed`, `raw-deleted`, `canvas-target`, `future-date`, `log-format`, `stray-root-file`, `bom`, `mojibake`, `missing-frontmatter`, `missing-field`, `not-in-index`, `unverified` |
-| What the graph view shows | `code-node`, `near-empty`, `orphan`, `dead-end`, `bad-name`, `same-name`, `no-colour-group` |
-
-Links and tags inside code blocks, inline code, comments and math are not counted. Files in the raw folder can be link targets, but their text is not judged, because you are not supposed to edit them.
-
-## Quick start
-
-```
+```bash
 git clone https://github.com/jenny-gecglr/second-brain-kit
 cd second-brain-kit/skills/obsidian-second-brain-vault-checker
 python -B -X utf8 scripts/make_demo_vault.py demo-vault
 python -B -X utf8 scripts/vault_lint.py check demo-vault
-python -B -X utf8 scripts/vault_lint.py unlogged demo-vault
 ```
 
-The two check commands exit with code 1, because the demo vault is broken on purpose. Then point it at your own vault:
-
 ```
+Demo vault created: demo-vault
+VAULT LINT: 5 error, 10 warn, 7 info (11 notes, 12 files)
+```
+
+The findings shown above follow, and the check exits with code 1. `python -B -X utf8 scripts/vault_lint.py unlogged demo-vault` prints the second block, the work missing from the log.
+
+### Your own vault
+
+```bash
 python -B -X utf8 scripts/vault_lint.py check "path/to/your/vault"
 python -B -X utf8 scripts/vault_lint.py snapshot "path/to/your/vault"
 ```
@@ -121,6 +98,39 @@ cp -r second-brain-kit/skills/obsidian-second-brain-vault-checker ~/.claude/skil
 ```
 
 Then ask "check my vault". The skill runs the script, reports, proposes fixes and waits for your approval before changing anything.
+
+## Why this exists
+
+A vault that an agent maintains grows faster than anyone reads it. The damage is quiet: a link to a note that was never created, a source file "tidied up", a tag made from a hex colour, a day of work with no log line. These are mechanical questions, so a script should answer them. The rules come from a vault kept with an agent: source files in `raw/` are never edited, finished notes live in `wiki/`, and each piece of work leaves a line in a log.
+
+## How it works
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Georgia, serif","primaryColor":"#1F3026","primaryTextColor":"#C7B3A3","primaryBorderColor":"#8F8E66","lineColor":"#8F8E66","edgeLabelBackground":"#1F3026","tertiaryTextColor":"#C7B3A3"}}}%%
+flowchart LR
+    V["Vault folder"]:::cBase --> S["vault_lint.py check"]:::cTool
+    V --> U["vault_lint.py unlogged"]:::cTool
+    C[".vaultlint.json (optional)"]:::cBase --> S
+    M[".vaultlint-raw.json snapshot"]:::cBase --> S
+    S --> R["errors, warnings, info, not checked"]:::cOut
+    U --> W["work with no log line"]:::cOut
+    R --> H{"You approve each fix"}:::cGate
+    W --> H
+    H --> F["Fix, then run again"]:::cBase
+    classDef cBase fill:#1F3026,stroke:#8F8E66,color:#C7B3A3,stroke-width:1.5px
+    classDef cGate fill:#582377,stroke:#A3787B,color:#E6D9CC,stroke-width:1.5px
+    classDef cTool fill:#C7B3A3,stroke:#8F8E66,color:#1D0C15,stroke-width:1.5px
+    classDef cOut fill:#77732C,stroke:#C7B3A3,color:#F2E8DD,stroke-width:1.5px
+```
+
+`check` runs two groups of rules in one pass (`vault_lint.py rules` lists all 21):
+
+| Group | Rules |
+|---|---|
+| Structure | `broken-link`, `empty-file`, `raw-changed`, `raw-deleted`, `canvas-target`, `future-date`, `log-format`, `stray-root-file`, `bom`, `mojibake`, `missing-frontmatter`, `missing-field`, `not-in-index`, `unverified` |
+| What the graph view shows | `code-node`, `near-empty`, `orphan`, `dead-end`, `bad-name`, `same-name`, `no-colour-group` |
+
+Links and tags inside code blocks, inline code, comments and math are not counted. Files in the raw folder can be link targets, but their text is not judged, because you are not supposed to edit them.
 
 ## What makes it different
 

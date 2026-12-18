@@ -4,9 +4,7 @@
 
 *Python CLI and Claude Code skill*
 
-![License: MIT](https://img.shields.io/badge/License-MIT-green.svg) ![Claude Code skill](https://img.shields.io/badge/Claude%20Code-skill-582377.svg) ![Language: Python](https://img.shields.io/badge/language-Python-1F3026.svg)
-
-## See it in ten seconds
+It groups a Netflix viewing history into titles, confirms each title against a catalog from two sides, and writes Markdown tables and one HTML page. A title it cannot confirm goes to a review list for you instead of into the journal.
 
 ![The author's watch journal: a grid of posters sorted by IMDb rating](examples/journal_page.jpg)
 
@@ -37,69 +35,45 @@ waiting for your check: 2
 |  | Marigold Night Shift | 2026-01-11 | Marigold Night Shift (2009) | Marigold Night Shift (2016, film) |
 |  | Untitled Home Video | 2026-01-05 | none | not found |
 
-## Why this exists
+**Needs:** Python 3. A free TMDB API key only for your own history; the sample needs no account and no key.
 
-A viewing history is a list of episode names and dates. Matching it to real films by name alone picks remakes, wrong years and namesakes, and a journal with silent mistakes is not worth keeping. So each title is checked from two sides: the name in your export, and an original title and year from a second source (you, or a model you ask). Only when one catalog entry agrees with both is it written. The rest is a short list you decide on.
+![License: MIT](https://img.shields.io/badge/License-MIT-green.svg) ![Claude Code skill](https://img.shields.io/badge/Claude%20Code-skill-582377.svg) ![Language: Python](https://img.shields.io/badge/language-Python-1F3026.svg)
 
-## How it works
+## Try it on the sample
 
-```mermaid
-%%{init: {"theme":"base","themeVariables":{"fontFamily":"Georgia, serif","primaryColor":"#1F3026","primaryTextColor":"#C7B3A3","primaryBorderColor":"#8F8E66","lineColor":"#8F8E66","edgeLabelBackground":"#1F3026","tertiaryTextColor":"#C7B3A3"}}}%%
-flowchart LR
-    E["Netflix CSV"]:::cBase --> G["Group episodes into titles"]:::cTool
-    H["hints.txt: original title, year"]:::cBase --> V{"Both names on one entry, year close?"}:::cTool
-    G --> V
-    C["TMDB or your catalog"]:::cBase --> V
-    V -- "yes" --> T["Films.md and Series.md"]:::cOut
-    V -- "no" --> R["Review.md"]:::cOut
-    R --> Y{"You mark x or -"}:::cGate
-    Y -- "x" --> T
-    I["IMDb CSV, unfinished list"]:::cBase --> T
-    T --> P["journal.html"]:::cOut
-    classDef cBase fill:#1F3026,stroke:#8F8E66,color:#C7B3A3,stroke-width:1.5px
-    classDef cGate fill:#582377,stroke:#A3787B,color:#E6D9CC,stroke-width:1.5px
-    classDef cTool fill:#C7B3A3,stroke:#8F8E66,color:#1D0C15,stroke-width:1.5px
-    classDef cOut fill:#77732C,stroke:#C7B3A3,color:#F2E8DD,stroke-width:1.5px
-```
+The sample in `examples/` is invented, and the catalog is a local file, so nothing goes online:
 
-The exact rule: the catalog entry's known names (all languages and alternative titles) must contain both the export name and the hinted original title, and the release year may differ from the hint by at most 1 for films and 2 for series.
-
-## Quick start
-
-No account or key is needed for the sample:
-
-```
+```bash
 git clone https://github.com/jenny-gecglr/second-brain-kit
 cd second-brain-kit/skills/imdb-netflix-watch-journal-to-second-brain
 python -B -X utf8 scripts/watch_journal.py netflix examples/netflix.csv --journal my-journal --catalog examples/catalog.json --hints examples/hints.txt
+```
+
+It prints the summary shown above and exits with code 1, because two titles wait for you. Add the sample IMDb list and the unfinished list, then build the page:
+
+```bash
 python -B -X utf8 scripts/watch_journal.py imdb examples/imdb.csv --journal my-journal
 python -B -X utf8 scripts/watch_journal.py unfinished examples/unfinished.json --journal my-journal
 python -B -X utf8 scripts/watch_journal.py html --journal my-journal
 ```
 
-The first command exits with code 1 because two titles wait for you. Then open `my-journal/journal.html`.
-
-With your own history, set `TMDB_API_KEY` and drop `--catalog`:
-
 ```
+IMDb export: 2 | already in the journal: 1 | added: 1 | episodes skipped: 0
+marked unfinished: 1 | new rows: 0
+written: my-journal/journal.html | 3 film(s), 2 series
+```
+
+Then open `my-journal/journal.html`.
+
+### Your own history
+
+Set `TMDB_API_KEY` and drop `--catalog`:
+
+```bash
 python -B -X utf8 scripts/watch_journal.py netflix NetflixViewingHistory.csv --journal my-journal
 ```
 
 The first run without hints puts every title in the review list and writes `hints_needed.txt`, a ready request you can fill in by hand or give to a model. Run again with `--hints`.
-
-## Keep it up to date every week
-
-After the first run the skill offers a weekly update. If you say yes, Claude creates a scheduled task that uses your own signed-in browser:
-
-| Every week | Where from |
-|---|---|
-| New viewing history | Netflix, "Download all" |
-| What you have not finished | "Continue Watching" on Netflix, Disney+ and other services you name |
-| Your IMDb list and ratings | IMDb, watchlist export |
-| The journal page | rebuilt from the journal |
-| Optional: add new titles to your IMDb watchlist | IMDb, only if you ask for it |
-
-It never types a password, never removes, hides or rates anything, and uncertain titles still wait for your check. Reading a service with a browser assistant is between you and that service, so check its terms.
 
 ## Options
 
@@ -134,6 +108,47 @@ cp -r second-brain-kit/skills/imdb-netflix-watch-journal-to-second-brain ~/.clau
 ```
 
 Give Claude your export and ask it to update the journal. It asks before anything is sent to TMDB and never marks the review list for you.
+
+## Keep it up to date every week
+
+After the first run the skill offers a weekly update. If you say yes, Claude creates a scheduled task that uses your own signed-in browser:
+
+| Every week | Where from |
+|---|---|
+| New viewing history | Netflix, "Download all" |
+| What you have not finished | "Continue Watching" on Netflix, Disney+ and other services you name |
+| Your IMDb list and ratings | IMDb, watchlist export |
+| The journal page | rebuilt from the journal |
+| Optional: add new titles to your IMDb watchlist | IMDb, only if you ask for it |
+
+It never types a password, never removes, hides or rates anything, and uncertain titles still wait for your check. Reading a service with a browser assistant is between you and that service, so check its terms.
+
+## Why this exists
+
+A viewing history is a list of episode names and dates. Matching it to real films by name alone picks remakes, wrong years and namesakes, and a journal with silent mistakes is not worth keeping. So each title is checked from two sides: the name in your export, and an original title and year from a second source (you, or a model you ask). Only when one catalog entry agrees with both is it written. The rest is a short list you decide on.
+
+## How it works
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Georgia, serif","primaryColor":"#1F3026","primaryTextColor":"#C7B3A3","primaryBorderColor":"#8F8E66","lineColor":"#8F8E66","edgeLabelBackground":"#1F3026","tertiaryTextColor":"#C7B3A3"}}}%%
+flowchart LR
+    E["Netflix CSV"]:::cBase --> G["Group episodes into titles"]:::cTool
+    H["hints.txt: original title, year"]:::cBase --> V{"Both names on one entry, year close?"}:::cTool
+    G --> V
+    C["TMDB or your catalog"]:::cBase --> V
+    V -- "yes" --> T["Films.md and Series.md"]:::cOut
+    V -- "no" --> R["Review.md"]:::cOut
+    R --> Y{"You mark x or -"}:::cGate
+    Y -- "x" --> T
+    I["IMDb CSV, unfinished list"]:::cBase --> T
+    T --> P["journal.html"]:::cOut
+    classDef cBase fill:#1F3026,stroke:#8F8E66,color:#C7B3A3,stroke-width:1.5px
+    classDef cGate fill:#582377,stroke:#A3787B,color:#E6D9CC,stroke-width:1.5px
+    classDef cTool fill:#C7B3A3,stroke:#8F8E66,color:#1D0C15,stroke-width:1.5px
+    classDef cOut fill:#77732C,stroke:#C7B3A3,color:#F2E8DD,stroke-width:1.5px
+```
+
+The exact rule: the catalog entry's known names (all languages and alternative titles) must contain both the export name and the hinted original title, and the release year may differ from the hint by at most 1 for films and 2 for series.
 
 ## What makes it different
 

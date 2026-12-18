@@ -1,0 +1,26 @@
+name: selftest
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Self test, imdb-netflix-watch-journal-to-second-brain
+        working-directory: skills/imdb-netflix-watch-journal-to-second-brain
+        run: python -X utf8 scripts/selftest.py
+      - name: Self test, obsidian-second-brain-vault-checker
+        working-directory: skills/obsidian-second-brain-vault-checker
+        run: python -X utf8 scripts/selftest.py
+      - name: Self test, session-handoff-notes
+        working-directory: skills/session-handoff-notes
+        run: python -X utf8 scripts/selftest.py

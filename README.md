@@ -79,27 +79,70 @@ Step 1 is a guide, not a skill: do not copy it into the skills folder. Open `gui
 
 Each skill also works on its own. You do not need the others to use one.
 
+How the parts work, from input to output. Light boxes are scripts, khaki boxes are model steps, dark red boxes are your approval points, olive boxes are results.
+
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{"fontFamily":"Georgia, serif","primaryColor":"#1F3026","primaryTextColor":"#C7B3A3","primaryBorderColor":"#8F8E66","lineColor":"#8F8E66","edgeLabelBackground":"#1F3026","tertiaryTextColor":"#C7B3A3"}}}%%
-flowchart LR
-    G["1 second-brain-from-scratch<br/>(guide)"] --> V["Your Markdown vault"]
-    Y["YouTube link"] --> YS["2 youtube-to-second-brain"]
-    YS --> A{"You approve the notes"}
-    A --> V
-    V --> L["3 obsidian-second-brain-vault-checker"]
-    L --> F{"You approve fixes"}
-    F --> V
-    S["Agent session"] --> H["4 session-handoff-notes"]
-    H --> N["Next session"]
-    E["Netflix and IMDb exports"] -.-> W["5 Watch History Journal<br/>(optional extra)"]
-    W -.-> R{"You settle the uncertain titles"}
-    R -.-> V
-    class Y,S,N,E,V cBase
-    class G,YS,H,L,W cTool
-    class A,F,R cGate
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Georgia, serif","primaryColor":"#1F3026","primaryTextColor":"#C7B3A3","primaryBorderColor":"#8F8E66","lineColor":"#8F8E66","tertiaryTextColor":"#C7B3A3","edgeLabelBackground":"#1F3026"}}}%%
+flowchart TD
+    subgraph SG1["Step 1 guide"]
+        INEXP["Chat exports and notes"]
+        SCOPE["list_export_titles.py lists titles, you choose what to import"]
+    end
+    subgraph SG2["Step 2 YouTube skill"]
+        INYT["YouTube channel or video link"]
+        YLIST["yt-dlp listing with a _processed.json resume file"]
+        YNLM["NotebookLM: verbatim transcripts and summaries"]
+        YCHEAP["Cheap model sorts files, never edits transcripts"]
+        YCHECK["Script greps names and numbers, then the main model spot checks and writes a check report"]
+        YERR["No transcript: marked unavailable. Quota error: stop and tell you"]
+        GATEYT["You approve before any page is written"]
+    end
+    VAULT["Markdown vault from the guide template"]
+    subgraph SG3["Step 3 vault checker"]
+        LINT["vault_lint.py check and unlogged, read only"]
+        SNAP["vault_lint.py snapshot refuses when raw files changed, unless you say yes"]
+        GATEFIX["You approve each fix, then the check runs again"]
+    end
+    BACKUP["backup-vault.ps1 zip, test-restore.ps1 runs vault_doctor.py on the copy"]
+    subgraph SG4["Step 4 handoff"]
+        INSES["Agent session and project files"]
+        HTOOL["handoff.py new and check, find_old_rule.py"]
+        GATEH["You approve log lines and rule edits"]
+        OUTH["Checked handoff note for the next session"]
+    end
+    subgraph SG5["Step 5 watch journal, optional"]
+        INNF["Netflix and IMDb CSV exports"]
+        JTOOL["watch_journal.py: name, original title and year must agree"]
+        GATEJ["Only you accept or drop titles in Review.md"]
+        OUTJ["Journal tables and HTML page"]
+    end
+    CI["selftest.py of the three script skills, run in GitHub Actions"]
+
+    INEXP --> SCOPE --> VAULT
+    INYT --> YLIST --> YNLM --> YCHEAP --> YCHECK --> GATEYT --> VAULT
+    YNLM -.-> YERR
+    YERR -.->|"resume"| YLIST
+    VAULT --> LINT --> GATEFIX
+    GATEFIX -->|"approved fixes"| VAULT
+    VAULT --> SNAP
+    VAULT --> BACKUP
+    INSES --> HTOOL --> GATEH --> OUTH
+    INNF --> JTOOL --> GATEJ --> OUTJ
+    OUTJ -.->|"optional"| VAULT
+    CI -.->|"tests"| LINT
+    CI -.->|"tests"| HTOOL
+    CI -.->|"tests"| JTOOL
+
+    class INEXP,INYT,INSES,INNF,YERR cBase
+    class YNLM,YCHEAP,YCHECK cAgent
+    class YLIST,LINT,SNAP,BACKUP,HTOOL,JTOOL,CI cTool
+    class SCOPE,GATEYT,GATEFIX,GATEH,GATEJ cGate
+    class VAULT,OUTH,OUTJ cOut
     classDef cBase fill:#1F3026,stroke:#8F8E66,color:#C7B3A3,stroke-width:1.5px
-    classDef cGate fill:#582377,stroke:#A3787B,color:#E6D9CC,stroke-width:1.5px
+    classDef cAgent fill:#8F8E66,stroke:#C7B3A3,color:#1D0C15,stroke-width:1.5px
+    classDef cGate fill:#4D1C2C,stroke:#A3787B,color:#E6D9CC,stroke-width:1.5px
     classDef cTool fill:#C7B3A3,stroke:#8F8E66,color:#1D0C15,stroke-width:1.5px
+    classDef cOut fill:#77732C,stroke:#C7B3A3,color:#F2E8DD,stroke-width:1.5px
 ```
 
 ## Related repositories

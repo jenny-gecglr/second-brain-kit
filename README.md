@@ -79,10 +79,10 @@ Step 1 is a guide, not a skill: do not copy it into the skills folder. Open `gui
 
 Each skill also works on its own. You do not need the others to use one.
 
-How the parts work, from input to output. Light boxes are scripts, khaki boxes are model steps, dark red boxes are your approval points, olive boxes are results.
+How the parts work, from input to output. Light boxes are scripts, rose boxes are model steps, olive boxes are your approval points, sage boxes are results.
 
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{"fontFamily":"Georgia, serif","primaryColor":"#1F3026","primaryTextColor":"#C7B3A3","primaryBorderColor":"#8F8E66","lineColor":"#8F8E66","tertiaryTextColor":"#C7B3A3","edgeLabelBackground":"#1F3026"}}}%%
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Georgia, serif","primaryColor":"#4D1C2C","primaryTextColor":"#C7B3A3","primaryBorderColor":"#A3787B","lineColor":"#A3787B","tertiaryTextColor":"#C7B3A3","edgeLabelBackground":"#4D1C2C","secondaryColor":"#4D1C2C","tertiaryColor":"#1D0C15","clusterBkg":"#1D0C15","clusterBorder":"#A3787B","titleColor":"#C7B3A3"}}}%%
 flowchart TD
     subgraph SG1["Step 1 guide"]
         INEXP["Chat exports and notes"]
@@ -138,11 +138,11 @@ flowchart TD
     class YLIST,LINT,SNAP,BACKUP,HTOOL,JTOOL,CI cTool
     class SCOPE,GATEYT,GATEFIX,GATEH,GATEJ cGate
     class VAULT,OUTH,OUTJ cOut
-    classDef cBase fill:#1F3026,stroke:#8F8E66,color:#C7B3A3,stroke-width:1.5px
-    classDef cAgent fill:#8F8E66,stroke:#C7B3A3,color:#1D0C15,stroke-width:1.5px
-    classDef cGate fill:#4D1C2C,stroke:#A3787B,color:#E6D9CC,stroke-width:1.5px
-    classDef cTool fill:#C7B3A3,stroke:#8F8E66,color:#1D0C15,stroke-width:1.5px
-    classDef cOut fill:#77732C,stroke:#C7B3A3,color:#F2E8DD,stroke-width:1.5px
+    classDef cBase fill:#4D1C2C,stroke:#A3787B,color:#C7B3A3,stroke-width:1.5px
+    classDef cAgent fill:#A3787B,stroke:#C7B3A3,color:#1D0C15,stroke-width:1.5px
+    classDef cGate fill:#77732C,stroke:#C7B3A3,color:#F2E8DD,stroke-width:1.5px
+    classDef cTool fill:#C7B3A3,stroke:#A3787B,color:#1D0C15,stroke-width:1.5px
+    classDef cOut fill:#8F8E66,stroke:#C7B3A3,color:#1D0C15,stroke-width:1.5px
 ```
 
 ## Related repositories

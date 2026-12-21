@@ -146,7 +146,7 @@ mkdir -p ~/.claude/skills
 cp -r second-brain-kit/skills/watch-journal ~/.claude/skills/
 ```
 
-Give Claude your first Netflix export and ask it to start the journal. It asks before anything is sent to TMDB and never marks the review list for you. Offering the weekly update is the last step of the first run; it creates the scheduled task only after your yes and your choice of day and time. If you keep a copy of the page at a web link and agree to it, the weekly run publishes the rebuilt page to that same link, the way it was first published (the scripts publish nothing themselves). Some hosts, such as a claude.ai artifact, block images from other sites, so there the posters go with the page as files.
+Give Claude your first Netflix export and ask it to start the journal. It asks before anything is sent to TMDB and never marks the review list for you. Offering the weekly update is the last step of the first run; it creates the scheduled task only after your yes and your choice of day and time. If you keep a copy of the page at a web link and agree to it, the weekly run publishes the rebuilt page to that same link, the way it was first published (the scripts publish nothing themselves). Some hosts, such as a claude.ai artifact, block images from other sites, so posters do not show there; the page only links them from TMDB.
 
 It never types a password, never removes, hides or clears anything on a service, and never accepts an uncertain title. It sets a rating on IMDb only for a title you said you watched, with the number you said. Reading a service with a browser assistant is between you and that service, so check its terms.
 

@@ -361,15 +361,19 @@ def no_colour_group(vault):
             if not any(d.startswith(q.rstrip("/") + "/") for q in queries)]
 
 
-def run_rules(vault, only=()):
+def run_rules(vault, only=(), deep=False):
     """Return [(rule id, level, title, findings)] in the order above."""
+    from maintenance import EXTRA
     NOT_CHECKED.clear()
-    known = {r[0] for r in RULES}
+    active = RULES + EXTRA if deep else RULES
+    known = {r[0] for r in RULES + EXTRA}
+    if not deep and set(only) & {r[0] for r in EXTRA}:
+        raise InputError("use deep for maintenance rules")
     wrong = sorted((set(only) | set(vault.config["disabled_rules"])) - known)
     if wrong:
         raise InputError("unknown rule id: %s" % ", ".join(wrong))
     results = []
-    for rule_id, level, title, function in RULES:
+    for rule_id, level, title, function in active:
         if only and rule_id not in only:
             continue
         if rule_id in vault.config["disabled_rules"]:

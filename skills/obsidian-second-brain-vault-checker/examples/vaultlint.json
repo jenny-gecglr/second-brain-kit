@@ -13,5 +13,8 @@
   "unverified_marker": "[UNVERIFIED]",
   "short_note_chars": 80,
   "ignore": ["templates/*"],
-  "disabled_rules": []
+  "disabled_rules": [],
+  "context_files": ["AGENTS.md", "CLAUDE.md", "GEMINI.md", "MEMORY.md", "*/SKILL.md", "SKILL.md"],
+  "context_chars": 12000,
+  "repeat_chars": 180
 }

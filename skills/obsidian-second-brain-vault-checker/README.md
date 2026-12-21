@@ -4,7 +4,10 @@
 
 *Python CLI and Claude Code skill*
 
-It checks a Markdown vault that an AI agent keeps for you: broken links, edited source files, future dates, and work that never reached the log. It only reads, and it makes no model calls.
+It checks a Markdown vault that an AI agent keeps for you. It has two modes, and neither one edits a note or makes a model call:
+
+- **Daily check (`check`)** finds broken links, edited source files, future dates and other damage. A separate command, `unlogged`, finds work that never reached the log.
+- **Deep clean (`deep`)** runs the same checks and also shows how large your agent's instruction files have become and what in them is worth reviewing. After you split or shorten those files, `kept` checks that no line got lost.
 
 Output for the demo vault that `scripts/make_demo_vault.py` builds (shortened after the sixth rule):
 
@@ -34,13 +37,74 @@ VAULT LINT: 5 error, 10 warn, 7 info (11 notes, 12 files)
 And the question a structure check cannot answer, "was the work written down?":
 
 ```
-MISSING  outputs/seed-order | newest file 2026-12-13 | last log never | outputs/seed-order/order draft.md
+MISSING  outputs/seed-order | newest file 2026-12-21 | last log never | outputs/seed-order/order draft.md
 RESULT: 1 folder(s) with work that the log does not mention
 ```
 
 **Needs:** Python 3. Obsidian does not have to be installed or open; the vault is plain files.
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg) ![Claude Code skill](https://img.shields.io/badge/Claude%20Code-skill-582377.svg) ![Language: Python](https://img.shields.io/badge/language-Python-1F3026.svg)
+
+## Two modes
+
+| | Daily check | Deep clean |
+|---|---|---|
+| Command | `check` | `deep`, then `kept` after the edits |
+| When | After a batch of notes, or before a session ends | When instruction files have grown, or before a reorganisation |
+| What it reads | The vault | The vault, plus files you name with `--also` |
+| What you get | Findings from 21 rules | The same 21 rules, four review rules and the size of the instruction files |
+
+### Deep clean: when the instructions get too long
+
+Instruction and memory files grow a line at a time: a rule after a mistake, a note after a decision. The agent reads them at every session, including the parts that have nothing to do with today's work. The usual cure is to split them: a short index that is always read, and smaller files that are opened when needed. The risk is that a rule quietly disappears on the way.
+
+Two file sizes from the author's own cleanup:
+
+| File | Before | After |
+|---|---|---|
+| Memory index | 28,217 bytes | 14,896 bytes |
+| Vault index page, split into smaller index pages | 143,497 bytes | 1,290 bytes |
+
+These are sizes of the single files. The text that was split off lives in other files, and the splits were not made by this tool. What the tool does is measure before and after, and verify such a split.
+
+**1. Measure.** Add the instruction files that live outside the vault with `--also`:
+
+```bash
+python -B -X utf8 scripts/vault_lint.py deep "path/to/your/vault" --also "path/to/MEMORY.md" --report before.md
+```
+
+The output starts with the total and up to ten of the largest files, then lists the findings. On the demo vault, which has one small instruction file:
+
+```
+Instruction scope: 1 files, 94 characters
+
+- 94 characters: AGENTS.md
+
+VAULT LINT: 5 error, 10 warn, 7 info (11 notes, 12 files)
+```
+
+**2. Back up, then edit.** Keep the backup outside the vault. The tool makes neither the backup nor the edits.
+
+**3. Verify.** `kept` looks for every old line in the new files. Here the demo vault's index page was split in two and one link was forgotten:
+
+```bash
+python -B -X utf8 scripts/vault_lint.py kept --old backup/index.md --new demo-vault/wiki/index.md demo-vault/wiki/garden/index.md
+```
+
+```
+KEPT: 2 of 3 lines; old 51 characters, new 63 characters
+  missing `backup/index.md`:4
+```
+
+With the forgotten line added to the second file:
+
+```
+KEPT: 3 of 3 lines; old 51 characters, new 87 characters
+```
+
+Lines without a letter or digit (blank lines, `---`) are skipped. The rest must match exactly, apart from spaces at the start and end. A reworded line is therefore listed as missing. That is intended: you look at it and decide whether the meaning survived.
+
+**4. Measure again** with `deep`, the same options and a new report name, and compare.
 
 ## Try it on a demo vault
 
@@ -67,26 +131,30 @@ python -B -X utf8 scripts/vault_lint.py check "path/to/your/vault"
 python -B -X utf8 scripts/vault_lint.py snapshot "path/to/your/vault"
 ```
 
-`snapshot` is the only command that writes into the vault: one hidden file, `.vaultlint-raw.json`, with the size and SHA-256 of each raw file.
+`snapshot` is the only command that writes into the vault by itself: one hidden file, `.vaultlint-raw.json`, with the size and SHA-256 of each raw file.
 
 ## Options
 
 | Command or option | What it does |
 |---|---|
-| `check VAULT` | Run the rules, read only |
+| `check VAULT` | Daily check: run the 21 daily rules, read only |
+| `deep VAULT` | Deep clean: daily rules, four review rules and instruction sizes, read only. Takes the same options as `check` |
+| `--also FILE` | With `deep`: include an instruction or memory file from outside the vault (repeatable, files only) |
+| `kept --old PATH ... --new PATH ...` | List old lines that are in none of the new files. Accepts files or folders. In a folder it reads `.md` and `.txt` files, old-side hidden ones too (hidden folders inside a `--new` folder are skipped unless named directly); any other old file is listed as not compared and the exit code is 1. Text must be UTF-8. Has `--json` |
 | `--strict` | Warnings also give exit code 1 |
 | `--only RULE` | Run one rule (repeatable) |
 | `--max N` | Findings shown per rule, 0 for all (default 20) |
-| `--report FILE` | Also write a Markdown report |
+| `--report FILE` | Also write a Markdown report. The file must not exist yet |
 | `--json` | Machine readable output |
 | `--config FILE` | Settings file other than `VAULT/.vaultlint.json` |
 | `unlogged VAULT --days N` | Work folders whose newest `.md` or `.txt` file is newer than the last log line that names them (default: last 14 days) |
 | `snapshot VAULT` | Remember the raw files. Refuses to replace a snapshot when a file changed or disappeared |
 | `--accept-changes` | Replace it anyway |
+| `rules` | List all rules |
 
-Exit codes: 0 clean, 1 findings, 2 input error.
+Exit codes: 0 clean, 1 findings, 2 input error. For `check` and `deep`, only errors count as findings unless you add `--strict`.
 
-Settings (see [examples/vaultlint.json](examples/vaultlint.json)): folder and file names, fields required per folder, folders where dated names are fine, the "unverified" marker, `ignore` patterns and `disabled_rules`. A missing setting keeps its default. An unknown one is an error, so a typing mistake does not pass silently.
+Settings (see [examples/vaultlint.json](examples/vaultlint.json)): folder and file names, fields required per folder, folders where dated names are fine, the "unverified" marker, `ignore` patterns and `disabled_rules`. For `deep`: `context_files` (which files count as instructions), `context_chars` (when one is reported as long, default 12000) and `repeat_chars` (shortest repeated paragraph to report, default 180). A missing setting keeps its default. An unknown one is an error, so a typing mistake does not pass silently.
 
 ## Use it as a Claude Code skill
 
@@ -97,7 +165,7 @@ mkdir -p ~/.claude/skills
 cp -r second-brain-kit/skills/obsidian-second-brain-vault-checker ~/.claude/skills/
 ```
 
-Then ask "check my vault". The skill runs the script, reports, proposes fixes and waits for your approval before changing anything.
+Then ask "check my vault" or "do a deep clean". The skill runs the script, reports, proposes fixes and waits for your approval before changing anything.
 
 ## Why this exists
 
@@ -110,34 +178,56 @@ A vault that an agent maintains grows faster than anyone reads it. The damage is
 flowchart LR
     V["Vault folder"]:::cBase --> S["vault_lint.py check"]:::cTool
     V --> U["vault_lint.py unlogged"]:::cTool
+    V --> D["vault_lint.py deep"]:::cTool
+    A["--also files outside the vault"]:::cBase --> D
     C[".vaultlint.json (optional)"]:::cBase --> S
+    C --> D
     M[".vaultlint-raw.json snapshot"]:::cBase --> S
+    M --> D
     S --> R["errors, warnings, info, not checked"]:::cOut
     U --> W["work with no log line"]:::cOut
+    D --> R
+    D --> I["instruction sizes, review candidates"]:::cOut
     R --> H{"You approve each fix"}:::cGate
     W --> H
-    H --> F["Fix, then run again"]:::cBase
+    I --> H
+    H --> F["Back up, fix, then run again"]:::cBase
+    F --> K["vault_lint.py kept"]:::cTool
+    K --> L["old lines missing from the new files"]:::cOut
     classDef cBase fill:#1F3026,stroke:#8F8E66,color:#C7B3A3,stroke-width:1.5px
     classDef cGate fill:#582377,stroke:#A3787B,color:#E6D9CC,stroke-width:1.5px
     classDef cTool fill:#C7B3A3,stroke:#8F8E66,color:#1D0C15,stroke-width:1.5px
     classDef cOut fill:#77732C,stroke:#C7B3A3,color:#F2E8DD,stroke-width:1.5px
 ```
 
-`check` runs two groups of rules in one pass (`vault_lint.py rules` lists all 21):
+`check` runs the first two groups in one pass. `deep` runs all three (`vault_lint.py rules` lists all 25):
 
 | Group | Rules |
 |---|---|
 | Structure | `broken-link`, `empty-file`, `raw-changed`, `raw-deleted`, `canvas-target`, `future-date`, `log-format`, `stray-root-file`, `bom`, `mojibake`, `missing-frontmatter`, `missing-field`, `not-in-index`, `unverified` |
 | What the graph view shows | `code-node`, `near-empty`, `orphan`, `dead-end`, `bad-name`, `same-name`, `no-colour-group` |
+| Deep clean only | `large-context`, `repeat-block`, `opposing-rules`, `retired-link` |
 
 Links and tags inside code blocks, inline code, comments and math are not counted. Files in the raw folder can be link targets, but their text is not judged, because you are not supposed to edit them.
+
+The deep clean rules only name candidates for you to review:
+
+| Rule | What it reports |
+|---|---|
+| `large-context` | An instruction file longer than `context_chars` |
+| `repeat-block` | The same paragraph in two or more files |
+| `opposing-rules` | "Always do X" and "Never do X" in the instruction files, with file and line |
+| `retired-link` | A link to a note whose `status` is `superseded`, `reverted` or `deprecated` |
+
+By default, files named `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` and `MEMORY.md` in the vault root and every `SKILL.md` count as instructions. The review rules name files and never copy note text into the report.
 
 ## What makes it different
 
 - It checks agent habits, not only Markdown: edited source files, future dates, code-looking graph nodes, work missing from the log.
 - It says what it did not check. No snapshot, no index or no graph settings appear under `NOT CHECKED` instead of counting as a pass.
 - It never edits notes.
-- Every rule has a deliberately broken case in the selftest.
+- It lists old lines that are missing from the new files: `kept` compares the backup with the new files line by line.
+- Every rule has a deliberately broken case in the test scripts.
 - One folder of Python, standard library only, no model calls.
 
 ## How it compares
@@ -161,14 +251,18 @@ Links and tags inside code blocks, inline code, comments and math are not counte
 
 ```
 python -B -I -X utf8 scripts/selftest.py
+python -B -I -X utf8 scripts/test_deep.py
 ```
 
-Expected last line: `SELFTEST OK 53/53`. It builds its own small vaults in a temporary folder.
+The first covers the daily check and ends with `SELFTEST OK 53/53`. The second covers `deep`, `--also` and `kept`, reports `Ran 10 tests` and ends with `OK`. Both build their own small vaults in a temporary folder.
 
 ## FAQ
 
 **Will it change my notes?**
-No. `check` and `unlogged` only read. `--report` writes the file you name, and `snapshot` writes one hidden file.
+No. `check`, `deep`, `unlogged` and `kept` only read. `--report` writes a new file at the path you name, and `snapshot` writes one hidden file.
+
+**How many tokens will a deep clean save?**
+The tool does not say. It counts characters, which are not tokens, and it cannot see which files your agent really loads.
 
 **My log, index or folders have other names.**
 Put them in `.vaultlint.json`.
@@ -190,8 +284,24 @@ No. A log or an instructions file without links is normal. Info lines are there 
 - Frontmatter is read with simple line matching, not a YAML parser.
 - `bad-name` and `code-node` are heuristics. A real name that looks like code will be reported; use `ignore` or `disabled_rules`.
 - `mojibake` looks for the common byte patterns of UTF-8 read as a Western or Turkish code page, not every encoding fault.
-- Hidden files and folders are not scanned (except reading `.obsidian/graph.json`).
+- Hidden files and folders are not scanned (except reading `.obsidian/graph.json`). Name an instruction file in a hidden folder with `--also`.
 - `unlogged` looks at direct subfolders of the work folders, not at loose files, and cannot tell whether a log line says anything useful.
+- `opposing-rules` compares only English lines that start with "Always" or "Never" and are otherwise the same. Other languages and other wordings need a human reader.
+- `repeat-block` finds paragraphs with the same wording, not the same idea in other words.
+- Instruction sizes are characters, not tokens and not bytes.
+- `kept` checks that a line exists somewhere in the new files. It does not check order, context or how often the line appeared. A backup kept inside a `--new` folder is left out of the new side, so it cannot prove itself.
+- Reports contain file names and the `--also` paths as you typed them. Read a report before you share it.
+
+## What's new in v1.1.0
+
+- `deep`: the daily check plus four review rules and a size summary of the instruction files.
+- `--also FILE`: include instruction and memory files from outside the vault.
+- `kept`: after a split, list every old line that is in none of the new files.
+- Three new settings: `context_files`, `context_chars` and `repeat_chars`.
+- `--report` no longer overwrites an existing file.
+- The rules of `check` are unchanged.
+
+Earlier versions: see the GitHub Releases page.
 
 ## License
 

@@ -25,6 +25,9 @@ DEFAULTS = {
     "short_note_chars": 80,
     "ignore": [],
     "disabled_rules": [],
+    "context_files": ["AGENTS.md", "CLAUDE.md", "GEMINI.md", "MEMORY.md", "*/SKILL.md", "SKILL.md"],
+    "context_chars": 12000,
+    "repeat_chars": 180,
 }
 
 SKIP_DIRS = {"node_modules", "__pycache__"}
@@ -61,6 +64,11 @@ def load_config(root, path=None):
         if not isinstance(value, type(DEFAULTS[key])):
             raise InputError("setting '%s' has the wrong type" % key)
     config.update(user)
+    for key in ("context_chars", "repeat_chars"):
+        if type(config[key]) is not int or config[key] < 1:
+            raise InputError(key + " must be a positive integer")
+    if not all(isinstance(p, str) and p for p in config["context_files"]):
+        raise InputError("context_files must contain nonempty patterns")
     return config
 
 

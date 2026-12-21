@@ -19,7 +19,7 @@ import netflix          # noqa: E402
 import page             # noqa: E402
 import providers        # noqa: E402
 import watch_journal    # noqa: E402
-from journal import JournalError, Table, load_state, load_tables, normalise   # noqa: E402
+from journal import JournalError, Table, genre_text, load_state, load_tables, normalise   # noqa: E402
 
 CASES = []
 
@@ -62,6 +62,8 @@ case("case, accents and punctuation are ignored", normalise("Am\u00e9lie: Part 2
 case("a leading 'The' is ignored", normalise("The Orchard") == normalise("Orchard"))
 case("a word starting with 'The' is kept", normalise("Theory") == "theory")
 case("Turkish capital I with dot matches i", normalise("\u0130ki") == normalise("iki"))
+case("genres become one cell without duplicates", genre_text("Drama,  Comedy, drama") == "Drama, Comedy"
+     and genre_text(["Sci-Fi", "Fantasy"]) == "Sci-Fi, Fantasy" and genre_text("") == "")
 
 # grouping
 pattern = netflix.season_pattern()
@@ -82,8 +84,10 @@ with tempfile.TemporaryDirectory() as tmp:
     catalog = os.path.join(tmp, "catalog.json")
     write(catalog, json.dumps({"titles": [
         {"id": 1, "kind": "film", "title": "Blue Kettle", "year": "2010", "popularity": 9},
-        {"id": 2, "kind": "film", "title": "Blue Kettle", "year": "2020", "popularity": 1},
-        {"id": 3, "kind": "series", "title": "Ferry", "titles": ["Vapur"], "year": "2015"}]}))
+        {"id": 2, "kind": "film", "title": "Blue Kettle", "year": "2020", "popularity": 1,
+         "genres": ["Thriller"], "collection": "Kettle Collection"},
+        {"id": 3, "kind": "series", "title": "Ferry", "titles": ["Vapur"], "year": "2015", "genres": ["Drama"],
+         "poster": "https://example.org/ferry.jpg"}]}))
     lookup = providers.CatalogProvider(catalog)
 
     def judge(name, original, year, kind="film"):
@@ -145,10 +149,10 @@ with tempfile.TemporaryDirectory() as tmp:
 
     # IMDb export
     imdb = os.path.join(tmp, "i.csv")
-    write(imdb, "Const,Created,Title,Title Type,IMDb Rating,Year,Your Rating,Date Rated\n"
-                "tt1,2026-03-20,Blue Kettle,Movie,7.0,2020,8,2020-05-05\n"
-                "tt2,2026-02-02,Lantern,TV Series,8.0,2001,,\n"
-                "tt3,2026-02-02,Pilot,TV Episode,8.0,2001,,\n")
+    write(imdb, "Const,Created,Title,Title Type,IMDb Rating,Year,Genres,Your Rating,Date Rated\n"
+                'tt1,2026-03-20,Blue Kettle,Movie,7.0,2020,"Comedy, Drama",8,2020-05-05\n'
+                "tt2,2026-02-02,Lantern,TV Series,8.0,2001,Crime,,\n"
+                "tt3,2026-02-02,Pilot,TV Episode,8.0,2001,,,\n")
     command = ["imdb", imdb, "--journal", journal, "--journal-start", "2026-01-01", "--as-of", "2026-03-21"]
     code, out = run(command)
     films, series = rows(journal, "film"), rows(journal, "series")
@@ -159,6 +163,8 @@ with tempfile.TemporaryDirectory() as tmp:
     case("new IMDb rows get no watch date and no platform",
          series["Lantern 2001"].get("Date", "") == "" and series["Lantern 2001"].get("Platform", "") == "")
     case("episodes are skipped", "episodes skipped: 1" in out)
+    case("IMDb genres fill the Genre column", films["Blue Kettle 2020"]["Genre"] == "Comedy, Drama"
+         and series["Lantern 2001"]["Genre"] == "Crime")
     case("a second IMDb import adds nothing", "added: 0" in run(command)[1])
 
     # unfinished
@@ -175,6 +181,29 @@ with tempfile.TemporaryDirectory() as tmp:
     # enrich and html
     code, out = run(["enrich", "--journal", journal, "--catalog", catalog])
     case("enrich reports what it cannot find", code == 0 and "Lantern" in out)
+    films, series = rows(journal, "film"), rows(journal, "series")
+    case("enrich fills an empty genre, an IMDb genre stays",
+         series["Ferry 2015"]["Genre"] == "Drama" and films["Blue Kettle 2020"]["Genre"] == "Comedy, Drama")
+    case("enrich fills the collection from the catalog", films["Blue Kettle 2020"]["Collection"] == "Kettle Collection")
+    again = run(["enrich", "--journal", journal, "--catalog", catalog])[1]
+    case("a title with poster, local title, genre and collection is not looked up again",
+         load_state(journal)["titles"]["Ferry|2015"].get("extras") and "checked: 5 |" in out and "checked: 4 |" in again)
+    groups = os.path.join(tmp, "collections.txt")
+    write(groups, "# my series\nKettle Collection|Kitchen Saga\nVapur|Kitchen Saga\nno bar here\n")
+    code, out = run(["enrich", "--journal", journal, "--catalog", catalog, "--collections", groups])
+    films, series = rows(journal, "film"), rows(journal, "series")
+    case("a collections file joins a catalog collection and a series under one name",
+         films["Blue Kettle 2020"]["Collection"] == "Kitchen Saga" and series["Ferry 2015"]["Collection"] == "Kitchen Saga"
+         and "collections file: 2 row(s) set" in out)
+    case("the collections file is applied only once",
+         "collections file: 0 row(s) set" in run(["enrich", "--journal", journal, "--catalog", catalog,
+                                                  "--collections", groups])[1])
+    shown = page.records(load_tables(journal), load_state(journal))
+    built = page.render(load_tables(journal), load_state(journal))
+    case("genres are buttons, with no separate genre box", 'id="chips"' in built and 'id="genre"' not in built)
+    case("the main search also looks in collection names", "[r.title,r.local,r.collection," in built)
+    case("the page gets genres and collections", any(r["genres"] == ["Comedy", "Drama"]
+                                                     and r["collection"] == "Kitchen Saga" for r in shown))
     code, out = run(["html", "--journal", journal, "--title", "My <films>"])
     built = read(os.path.join(journal, "journal.html"))
     case("html is written with an escaped title", code == 0 and "My &lt;films&gt;" in built and "Blue Kettle" in built)
@@ -216,7 +245,9 @@ def fake_fetch(url):
     return {"id": 7, "name": "Vapur", "original_name": "Ferry", "original_language": "tr",
             "first_air_date": "2015-04-01", "poster_path": "/p.jpg", "popularity": 2,
             "translations": {"translations": [{"iso_639_1": "en", "iso_3166_1": "US", "data": {"name": "The Ferry"}}]},
-            "alternative_titles": {"results": [{"title": "Ferryboat"}]}, "external_ids": {"imdb_id": "tt7"}}
+            "alternative_titles": {"results": [{"title": "Ferryboat"}]}, "external_ids": {"imdb_id": "tt7"},
+            "genres": [{"id": 10765, "name": "Bilim Kurgu & Fantazi"}, {"id": 1, "name": "Yeni"}],
+            "belongs_to_collection": {"id": 9, "name": "Ferry Collection"}}
 
 
 seen = []
@@ -229,7 +260,119 @@ case("tmdb details give the English and the local title", d["title"] == "The Fer
 case("tmdb details collect every name", {"Vapur", "Ferry", "The Ferry", "Ferryboat"} <= set(d["titles"]))
 case("tmdb year, poster and IMDb id", (d["year"], d["imdb_id"]) == ("2015", "tt7")
      and d["poster"] == "https://image.tmdb.org/t/p/w342/p.jpg")
+case("tmdb genres get IMDb's English names, an unknown one keeps its own",
+     d["genres"] == ["Sci-Fi", "Fantasy", "Yeni"] and d["collection"] == "Ferry Collection")
 case("tmdb finds by IMDb id", tmdb.find_imdb("tt7") == ("series", 7))
+
+tmp_ctx = tempfile.TemporaryDirectory
+# the weekly flow: a sequel watched a week later joins the same collection with no manual step
+with tmp_ctx() as tmp:
+    catalog = os.path.join(tmp, "catalog.json")
+    write(catalog, json.dumps({"titles": [
+        {"id": 21, "kind": "film", "title": "Night Orchard", "year": "2001", "genres": ["Sci-Fi"],
+         "collection": "Night Orchard Collection", "poster": "https://example.org/1.jpg"},
+        {"id": 22, "kind": "film", "title": "Night Orchard Returns", "year": "2003", "genres": ["Sci-Fi", "Action"],
+         "collection": "Night Orchard Collection", "poster": "https://example.org/2.jpg"},
+        {"id": 23, "kind": "film", "title": "Lone Pier", "year": "2010", "genres": ["Drama"],
+         "poster": "https://example.org/3.jpg"}]}))
+    journal, export, hints = (os.path.join(tmp, n) for n in ("j", "n.csv", "h.txt"))
+    write(hints, "Night Orchard|Night Orchard|2001|film\nNight Orchard Returns|Night Orchard Returns|2003|film\n"
+                 "Lone Pier|Lone Pier|2010|film\n")
+    week = ["netflix", export, "--journal", journal, "--catalog", catalog, "--hints", hints]
+    write(export, '"Title","Date"\n"Night Orchard","3/1/26"\n"Lone Pier","3/2/26"\n')
+    run(week)
+    run(["enrich", "--journal", journal, "--catalog", catalog])
+    write(export, '"Title","Date"\n"Night Orchard Returns","3/8/26"\n')
+    run(week)
+    code, out = run(["enrich", "--journal", journal, "--catalog", catalog])
+    films = rows(journal, "film")
+    case("weekly: the sequel gets its genre and joins the first film's collection",
+         films["Night Orchard Returns 2003"]["Collection"] == films["Night Orchard 2001"]["Collection"]
+         == "Night Orchard Collection" and films["Night Orchard Returns 2003"]["Genre"] == "Sci-Fi, Action")
+    case("weekly: the titles already there stay as they were",
+         films["Night Orchard 2001"]["Genre"] == "Sci-Fi" and films["Lone Pier 2010"]["Collection"] == ""
+         and films["Lone Pier 2010"]["Genre"] == "Drama" and code == 0)
+    groups = os.path.join(tmp, "c.txt")
+    write(groups, "Night Orchard Collection|Night Orchard\n")
+    run(["enrich", "--journal", journal, "--catalog", catalog, "--collections", groups])
+    write(export, '"Title","Date"\n"Night Orchard Returns","3/15/26"\n"Lone Pier","3/16/26"\n')
+    run(week)
+    run(["enrich", "--journal", journal, "--catalog", catalog, "--collections", groups])
+    films = rows(journal, "film")
+    case("weekly: a renamed collection keeps its name on later runs",
+         films["Night Orchard 2001"]["Collection"] == films["Night Orchard Returns 2003"]["Collection"] == "Night Orchard"
+         and films["Night Orchard Returns 2003"]["Date"] == "2026-03-15")
+
+    scores = os.path.join(tmp, "title.ratings.tsv")
+    with open(os.path.join(journal, "state.json"), encoding="utf-8") as handle:
+        saved = json.load(handle)
+    for n, info in enumerate(saved["titles"].values()):   # this catalog has no IMDb ids: add some
+        info["imdb"] = "tt999%04d" % n
+    write(os.path.join(journal, "state.json"), json.dumps(saved))
+    ids = saved["titles"]
+    write(scores, "tconst\taverageRating\tnumVotes\n" + "".join("%s\t6.5\t10\n" % v["imdb"] for v in ids.values()))
+    code, out = run(["enrich", "--journal", journal, "--catalog", catalog, "--ratings", scores])
+    films = rows(journal, "film")
+    case("ratings file fills empty IMDb cells by id", code == 0 and bool(ids)
+         and "IMDb ratings added" in out and any(f["IMDb"] == "6.5" for f in films.values()))
+    write(scores, "tconst\taverageRating\tnumVotes\n" + "".join("%s\t1.0\t10\n" % v["imdb"] for v in ids.values()))
+    run(["enrich", "--journal", journal, "--catalog", catalog, "--ratings", scores])
+    case("ratings file leaves filled cells alone", not any(f["IMDb"] == "1.0" for f in rows(journal, "film").values()))
+
+    code, out = run(["add", "Cinema Night", "--journal", journal, "--year", "2024", "--rating", "8", "--platform", "Cinema"])
+    films = rows(journal, "film")
+    case("add: a title told by hand is written with its rating",
+         code == 0 and films["Cinema Night 2024"]["My rating"] == "8" and films["Cinema Night 2024"]["Platform"] == "Cinema")
+    code, out = run(["add", "cinema night", "--journal", journal, "--rating", "9", "--date", "2030-01-02"])
+    films = rows(journal, "film")
+    case("add: the same title again updates its row", code == 0 and "updated" in out
+         and films["Cinema Night 2024"]["My rating"] == "9" and "2030-01-02" in films["Cinema Night 2024"]["Rewatched"])
+    case("add: a rating outside 1 to 10 is refused",
+         run(["add", "Other", "--journal", journal, "--rating", "11"])[0] == 2)
+    rated = os.path.join(tmp, "ratings.csv")
+    write(rated, "Const,Your Rating,Date Rated,Title,Title Type,IMDb Rating,Year\n"
+                 "tt9999777,7,2026-01-05,Rated Only,Movie,6.1,2020\n")
+    code, out = run(["imdb", rated, "--journal", journal])
+    case("imdb: a ratings export is accepted", code == 0 and rows(journal, "film")["Rated Only 2020"]["My rating"] == "7")
+
+    write(rated, "Const,Your Rating,Date Rated,Title,Title Type,IMDb Rating,Year\n"
+                 "tt9999777,7,2026-01-05,Rated Only Renamed,Movie,6.1,2020\n")
+    before = len(rows(journal, "film"))
+    code, out = run(["imdb", rated, "--journal", journal])
+    case("imdb: the same id under another name is not added twice", code == 0 and len(rows(journal, "film")) == before)
+
+    case("imdb: a ratings export does not mark the watchlist",
+         rows(journal, "film")["Rated Only 2020"]["Watchlist"] == "no" and not rows(journal, "film")["Rated Only 2020"]["Added"])
+    run(["add", "Long Series", "--journal", journal, "--series", "--no-date"])
+    code, out = run(["add", "Long Series", "--journal", journal, "--rating", "8"])
+    case("add: a series named without --series updates the series", "updated: Long Series (series)" in out)
+
+    def one(journal_dir, name):
+        return [k for kind in ("film", "series") for k in rows(journal_dir, kind) if k.startswith(name + " ")]
+
+    examples_dir = os.path.join(HERE, "..", "examples")
+    for label, extra in (("film", []), ("series added as a film", [])):
+        name = "The Copper Lighthouse" if label == "film" else "Salt and Ledger"
+        loose = os.path.join(tmp, "loose " + label)
+        run(["add", name, "--journal", loose] + extra)
+        run(["imdb", os.path.join(examples_dir, "imdb.csv"), "--journal", loose])
+        case("add without a year, then imdb: one row (%s)" % label, len(one(loose, name)) == 1)
+    loose = os.path.join(tmp, "loose netflix")
+    run(["add", "The Copper Lighthouse", "--journal", loose])
+    run(["netflix", os.path.join(examples_dir, "netflix.csv"), "--journal", loose,
+         "--catalog", os.path.join(examples_dir, "catalog.json"), "--hints", os.path.join(examples_dir, "hints.txt")])
+    case("add without a year, then netflix: one row", len(one(loose, "The Copper Lighthouse")) == 1)
+    run(["add", "The Copper Lighthouse", "--journal", loose, "--date", "2030-05-01"])
+    case("add: a new date is kept beside an older rewatch note",
+         "again on 2030-05-01" in rows(loose, "film")["The Copper Lighthouse 2019"]["Rewatched"])
+
+    run(["html", "--journal", journal, "--title", "Ann and Ben"])
+    run(["html", "--journal", journal])
+    with open(os.path.join(journal, "journal.html"), encoding="utf-8") as handle:
+        case("html: the journal name is remembered", "Ann and Ben" in handle.read())
+
+    code, out = run(["add", "Seen Before", "--journal", journal, "--no-date", "--platform", "Disney+"])
+    case("add --no-date leaves the watch date empty", code == 0 and rows(journal, "film")["Seen Before "]["Date"] == "")
 
 # the shipped examples
 with tempfile.TemporaryDirectory() as tmp:

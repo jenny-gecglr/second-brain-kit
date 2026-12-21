@@ -6,7 +6,7 @@ import os
 import re
 from concurrent.futures import ThreadPoolExecutor
 
-from journal import KINDS, JournalError, cell, normalise, row_key, split_row, write_file
+from journal import KINDS, JournalError, adopt, cell, normalise, row_key, split_row, write_file
 
 SEASON_WORDS = ["Season", "Series", "Part", "Episode", "Chapter", "Volume", "Book"]
 SEASON_PHRASES = ["Limited Series", "Miniseries", "Mini Series"]
@@ -238,6 +238,10 @@ def fill_rows(state, tables):
             title = match["title"] if match else m["name"]
             year = match["year"] if match else ""
             row = by_id.get(ident) or by_title.get((normalise(title), year)) or by_local.get(normalise(m["name"]))
+            adopted = row is None and adopt(tables, state, title, year)
+            if adopted:
+                row = adopted
+                new_rows.append(row)
             is_new = row is None
             if is_new:
                 row = {"Title": cell(title), "Year": year, "Watchlist": "no"}

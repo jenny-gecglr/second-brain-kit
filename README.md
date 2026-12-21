@@ -24,7 +24,7 @@ Follow the steps in order. Each folder has its own `README.md` with the full ins
 | 2 | Notes from a YouTube channel or video: source cards, lesson and rule pages and a hub page, written after your approval | [skills/youtube-to-second-brain](skills/youtube-to-second-brain/) | Ask Claude Code: `Add this channel to my second brain: <channel link>` |
 | 3 | A read-only check of the vault: broken links, changed source files, future dates, work the log does not mention | [skills/obsidian-second-brain-vault-checker](skills/obsidian-second-brain-vault-checker/) | `python -B -X utf8 scripts/vault_lint.py check "path/to/your/vault"` |
 | 4 | A checked handoff note for the next session, and a search for old versions of a rule you changed | [skills/session-handoff-notes](skills/session-handoff-notes/) | `python -B -X utf8 scripts/handoff.py new "path/to/your/project/HANDOFF.md" --root "path/to/your/project"` |
-| 5 | Optional extra: Watch History Journal, a Markdown journal of your Netflix and IMDb history with confirmed titles | [skills/imdb-netflix-watch-journal-to-second-brain](skills/imdb-netflix-watch-journal-to-second-brain/) | `python -B -X utf8 scripts/watch_journal.py netflix examples/netflix.csv --journal my-journal --catalog examples/catalog.json --hints examples/hints.txt` |
+| 5 | Optional extra: Watch Journal, a Markdown journal of your Netflix, Disney+, HBO Max and IMDb history where nothing is guessed | [skills/watch-journal](skills/watch-journal/) | `python -B -X utf8 scripts/watch_journal.py netflix examples/netflix.csv --journal my-journal --catalog examples/catalog.json --hints examples/hints.txt` |
 
 Steps 1 to 4 are the route. Step 5 is not needed for it; add it only if you want your viewing history in the vault.
 
@@ -113,7 +113,7 @@ flowchart TD
         OUTH["Checked handoff note for the next session"]
     end
     subgraph SG5["Step 5 watch journal, optional"]
-        INNF["Netflix and IMDb CSV exports"]
+        INNF["Netflix, Disney+, HBO Max and IMDb history"]
         JTOOL["watch_journal.py: name, original title and year must agree"]
         GATEJ["Only you accept or drop titles in Review.md"]
         OUTJ["Journal tables and HTML page"]
@@ -157,7 +157,7 @@ Every part of the kit is also published as its own repository. The code is the s
 | [youtube-to-second-brain](https://github.com/jenny-gecglr/youtube-to-second-brain) | 2 |
 | [obsidian-second-brain-vault-checker](https://github.com/jenny-gecglr/obsidian-second-brain-vault-checker) | 3 |
 | [session-handoff-notes](https://github.com/jenny-gecglr/session-handoff-notes) | 4 |
-| [imdb-netflix-watch-journal-to-second-brain](https://github.com/jenny-gecglr/imdb-netflix-watch-journal-to-second-brain) | 5, optional extra |
+| [watch-journal](https://github.com/jenny-gecglr/watch-journal) | 5, optional extra |
 
 ## Limits
 

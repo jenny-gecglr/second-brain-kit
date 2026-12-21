@@ -5,6 +5,9 @@
   details(kind, id)             -> dict or None, with the keys
                                    title, local_title, titles (every known name), year,
                                    poster (URL or ""), imdb_id, popularity
+                                   and, if the provider knows them (both optional):
+                                   genres (list of English genre names),
+                                   collection (name of the film series the title belongs to, or "")
   find_imdb(imdb_id)            -> (kind, id) or None
 
 CatalogProvider reads a JSON file (used for the examples and tests).
@@ -49,7 +52,8 @@ class CatalogProvider:
         return {"title": e.get("title", ""), "local_title": e.get("local_title", ""),
                 "titles": [n for n in self._names(e) if n], "year": str(e.get("year", "")),
                 "poster": e.get("poster", ""), "imdb_id": e.get("imdb_id", ""),
-                "popularity": e.get("popularity", 0)}
+                "popularity": e.get("popularity", 0), "genres": list(e.get("genres", [])),
+                "collection": e.get("collection", "")}
 
     def find_imdb(self, imdb_id):
         return next((key for key, e in self.entries.items() if e.get("imdb_id") == imdb_id), None)
@@ -68,6 +72,27 @@ def http_json(url):
         except (urllib.error.URLError, OSError, ValueError):
             time.sleep(1 + attempt)
     raise JournalError("TMDB could not be reached")
+
+
+# TMDB genre ids are fixed. They are written with IMDb's names, so both sources give the same words
+# whatever --language is.
+TMDB_GENRES = {
+    28: ["Action"], 12: ["Adventure"], 16: ["Animation"], 35: ["Comedy"], 80: ["Crime"], 99: ["Documentary"],
+    18: ["Drama"], 10751: ["Family"], 14: ["Fantasy"], 36: ["History"], 27: ["Horror"], 10402: ["Music"],
+    9648: ["Mystery"], 10749: ["Romance"], 878: ["Sci-Fi"], 10770: ["TV Movie"], 53: ["Thriller"],
+    10752: ["War"], 37: ["Western"], 10759: ["Action", "Adventure"], 10762: ["Kids"], 10763: ["News"],
+    10764: ["Reality-TV"], 10765: ["Sci-Fi", "Fantasy"], 10766: ["Soap"], 10767: ["Talk-Show"],
+    10768: ["War", "Politics"],
+}
+
+
+def tmdb_genres(items):
+    out = []
+    for g in items or []:
+        for name in TMDB_GENRES.get(g.get("id"), [g.get("name")]):
+            if name and name not in out:
+                out.append(name)
+    return out
 
 
 class TMDBProvider:
@@ -116,7 +141,8 @@ class TMDBProvider:
                 "year": (d.get("release_date") or d.get("first_air_date") or "")[:4],
                 "poster": self.IMAGE + poster if poster else "",
                 "imdb_id": d.get("external_ids", {}).get("imdb_id") or d.get("imdb_id") or "",
-                "popularity": d.get("popularity", 0)}
+                "popularity": d.get("popularity", 0), "genres": tmdb_genres(d.get("genres")),
+                "collection": (d.get("belongs_to_collection") or {}).get("name") or ""}
 
     def find_imdb(self, imdb_id):
         data = self._get("/find/" + urllib.parse.quote(imdb_id), external_source="imdb_id")

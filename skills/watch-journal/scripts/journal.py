@@ -6,10 +6,10 @@ import shutil
 import unicodedata
 
 COLUMNS = {
-    "film": ["Date", "Title", "Local title", "Year", "Platform", "Collection", "My rating", "IMDb",
+    "film": ["Date", "Title", "Local title", "Year", "Platform", "Collection", "Genre", "My rating", "IMDb",
              "Watchlist", "Added", "Rewatched", "Note"],
-    "series": ["Date", "Title", "Local title", "Year", "Platform", "Collection", "Watched", "My rating", "IMDb",
-               "Watchlist", "Added", "Rewatched", "Note"],
+    "series": ["Date", "Title", "Local title", "Year", "Platform", "Collection", "Genre", "Watched", "My rating",
+               "IMDb", "Watchlist", "Added", "Rewatched", "Note"],
 }
 FILES = {"film": "Films.md", "series": "Series.md"}
 KINDS = ("film", "series")
@@ -32,8 +32,36 @@ def cell(value):
     return str(value or "").replace("|", "/").replace("\n", " ").strip()
 
 
+def genre_text(genres):
+    """One cell from a list or a comma-separated text: 'Action, Sci-Fi'. Duplicates go, order stays."""
+    if isinstance(genres, str):
+        genres = genres.split(",")
+    out = []
+    for g in genres or []:
+        g = cell(g)
+        if g and g.casefold() not in [o.casefold() for o in out]:
+            out.append(g)
+    return ", ".join(out)
+
+
 def row_key(row):
     return "%s|%s" % (cell(row.get("Title")), cell(row.get("Year")))
+
+
+def adopt(tables, state, title, year):
+    """A row you added without a year is the same title when an export names it with one.
+    Takes it out of whichever table holds it, sets the year and returns it; None unless exactly one fits."""
+    found = [(t, r) for t in tables.values() for r in t.rows
+             if year and not r.get("Year") and normalise(title) in (normalise(r.get("Title")), normalise(r.get("Local title")) or None)]
+    if len(found) != 1:
+        return None
+    table, row = found[0]
+    table.rows.remove(row)
+    old = state["titles"].pop(row_key(row), None)
+    row["Year"] = year
+    if old is not None:
+        state["titles"][row_key(row)] = old
+    return row
 
 
 def split_row(line):

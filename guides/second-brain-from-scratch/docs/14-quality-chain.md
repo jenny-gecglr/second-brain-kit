@@ -11,7 +11,7 @@ flowchart TD
     C -- "problems found" --> A
     C -- "clean" --> D{"Step 4: You approve?"}
     D -- no --> E["Nothing is written"]
-    D -- yes --> F["Step 5: Pages written,<br/>index and log updated"]
+    D -- yes --> F["Step 5: Pages and links written,<br/>index and log updated"]
     F --> G["Step 6: Vault doctor<br/>a script reads the whole vault"]
     G -- "errors" --> H["Fix with your approval,<br/>run the doctor again"]
     H --> G
@@ -34,7 +34,7 @@ flowchart TD
 | 2. First check | a mid-level agent **from a different tool**, or a script | looks every number and name up in the source, flags doubtful lines. Different tool than the producer |
 | 3. Final check | a strong model | reads the first check's short report, re-checks at most two examples itself, writes a short check report |
 | 4. Approval gate | you | see the list and the check report. Nothing is written to `wiki/` until you say yes |
-| 5. Write | the agent | writes pages, updates the index and the log |
+| 5. Write | the agent | writes pages, hub pages and links, updates the index and the log |
 | 6. Vault doctor | a script, not an AI | scans the whole vault for structural problems. Read its report before saying "clean" |
 
 ## Rules that make it work

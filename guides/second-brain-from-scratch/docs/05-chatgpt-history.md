@@ -16,6 +16,8 @@ raw/exports/chatgpt/<export-date>/
 ```powershell
 python -I -X utf8 scripts/list_export_titles.py raw/exports/chatgpt/<export-date>/<file>.zip --out outputs/chatgpt-titles.md
 ```
+Large exports split the chats into `conversations-000.json`, `conversations-001.json` and so on; the script joins them. After your decision, read only the chosen chats with `--read 3,7-9`, as in [04](04-claude-history.md).
+
 A large history can have hundreds of conversations. Do not let an agent read them all. Work from the title table only, in groups.
 
 ## 4. Group, then decide
@@ -29,6 +31,6 @@ Imported conversations can be useful as sources for rules and lessons. Treat the
 
 ## What a good result looks like
 - A decision page listing the groups and the choices.
-- One hub page per topic you took (for example "marketing", "language learning") that links the notes beneath it.
+- One hub page per topic you took (for example "marketing", "language learning") that links the notes beneath it, and those notes link back (see [hub page and links](02-vault-structure.md#hub-pages-how-the-graph-gets-its-balls)).
 - A log line per import.
 - Skipped groups exist only in the raw zip.

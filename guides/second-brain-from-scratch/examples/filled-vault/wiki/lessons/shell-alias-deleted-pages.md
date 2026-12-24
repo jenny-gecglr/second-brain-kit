@@ -14,3 +14,6 @@ Pages were restored from the backup zip (chapter 12 of the guide explains the ba
 
 ## Which rule it became
 Never name a function with an alias name. Give helpers long names. This is also chapter 13 of the guide.
+
+## Hub
+[[working-with-the-agent]]

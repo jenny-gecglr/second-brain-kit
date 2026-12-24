@@ -4,7 +4,7 @@
 
 *Guide, with a vault template and helper scripts*
 
-A 16-part guide, an empty vault template, an invented filled-in example and helper scripts, for an Obsidian vault that Claude Code keeps for you. The vault is plain Markdown files, and nothing is written to it before you approve.
+A 17-part guide, an empty vault template, an invented filled-in example and helper scripts, for an Obsidian vault that Claude Code keeps for you. The vault is plain Markdown files, and nothing is written to it before you approve.
 
 ![A growing vault in Obsidian's graph view, zoomed out, with one color per folder](assets/graph-example.png)
 
@@ -43,9 +43,10 @@ It does not change any note. It rewrites one report file, `examples/filled-vault
 ```powershell
 python -I -X utf8 tools/vault_doctor.py
 ```
-5. Optional: connect ChatGPT to the same vault, so both agents follow the same rules ([docs/01, step 7](docs/01-setup-from-zero.md#step-7-connect-chatgpt-to-the-same-vault-optional)).
-6. Import your sources one at a time, in the order of the guide below.
-7. Make it yours: pick a theme and color the graph by folder ([chapter 16](docs/16-make-it-yours.md)).
+5. Set up the daily backup to your Google Drive folder with one command ([chapter 12](docs/12-backup.md)).
+6. Optional: connect ChatGPT to the same vault, so both agents follow the same rules ([docs/01, step 7](docs/01-setup-from-zero.md#step-7-connect-chatgpt-to-the-same-vault-optional)).
+7. Import your sources one at a time, in the order of the guide below.
+8. Make it yours: pick a theme and color the graph by folder ([chapter 16](docs/16-make-it-yours.md)).
 
 **Contents:** [Try it](#try-it-on-the-example-vault) · [Quick start](#quick-start) · [Why](#why-this-exists) · [What it looks like](#what-it-looks-like) · [What you get](#what-you-get) · [What makes it different](#what-makes-it-different) · [How it works](#how-it-works) · [The guide](#the-guide) · [Requirements](#requirements) · [Who does what](#who-does-what) · [Publishing your own version](#publishing-your-own-version) · [Tested](#tested) · [Credits](#credits) · [License](#license)
 
@@ -69,12 +70,13 @@ It grew out of a real vault built over several weeks, and the guide keeps the mi
 |---|---|
 | `vault-template/` | an empty, ready vault: folders, `AGENTS.md`, `CLAUDE.md`, index, log, page templates, a vault-doctor skill |
 | `vault-template/tools/vault_doctor.py` | a read-only health check: broken links, empty files, changed raw files, future dates, privacy fields |
+| `vault-template/tools/link_check.py` | a read-only list of notes that are not connected yet: alone, without a hub page, linked one way, or named but not linked |
 | `vault-template/tools/recent_sessions.py` | a read-only list of the last Claude Code and Codex (ChatGPT) sessions in the vault, so one agent can continue where the other stopped |
-| `docs/` | a 16-part guide from "download Obsidian" to "restore a backup" and "make it yours" |
+| `docs/` | a 17-part guide from "download Obsidian" to "restore a backup" and "make it yours" |
 | `examples/filled-vault/` | an invented, filled-in vault: decisions, a Drive folder map, one channel import with its check report, a lesson, a rule and a private note. The doctor reports 0 findings on it |
-| `scripts/list_export_titles.py` | lists the conversations in a Claude or ChatGPT export, titles only |
+| `scripts/list_export_titles.py` | lists the conversations in a Claude or ChatGPT export by title, then reads only the ones you chose |
 | `scripts/youtube_list.py` | lists a YouTube channel and keeps a resume file you update with `--mark`, so finished videos are not processed twice |
-| `scripts/backup-vault.ps1`, `scripts/test-restore.ps1` | dated zip backups, and a restore test that proves they work |
+| `scripts/schedule-backup.ps1`, `scripts/backup-vault.ps1`, `scripts/test-restore.ps1` | a daily zip backup to your Google Drive (or another synced) folder, set up with one command, and a restore test that proves it works |
 
 ## What makes it different
 
@@ -83,6 +85,9 @@ It grew out of a real vault built over several weeks, and the guide keeps the mi
 - **A doctor that reads raw as evidence.** `raw/` is never edited; a snapshot lets the doctor flag any raw file that was deleted or changed (by size for every file, by content hash for files up to 50 MB).
 - **Labels on every claim.** `[MEASURED]`, `[SOURCED]`, `[OWNER]`, `[UNVERIFIED]`: a reader can tell a computed number from a remembered one. The labels are a convention the agent follows; the doctor only counts `[UNVERIFIED]`.
 - **Two agents, one vault.** Claude Code and ChatGPT's Codex follow the same `AGENTS.md`, and each session starts with a list of what the other one did last, also when nobody saved a handoff.
+- **It asks at the right moment.** When a decision, a lesson or something new comes up while you work, the agent asks "Shall I save this to the second brain?" and saves only after your yes.
+- **Made for every day.** Say `note`, `task`, `from now on` or `wrap up` in the chat; the agent files it in the right place.
+- **Linked, not just stored.** Every import ends with hub pages and links between the notes, so the graph shows topics with their notes around them instead of loose files.
 - **A restore test, not just a backup.** The kit ships the script that unzips the newest backup and runs the doctor on the copy.
 - **An archive you can use without the agent.** The vault is plain files in folders, with an index and a graph. When you need something, you can find it yourself in a few seconds (Obsidian's search, `wiki/INDEX.md`, the graph) instead of asking an AI and waiting for an answer that may be wrong.
 - **Honest limits.** The doctor checks structure, not truth; the guide says so.
@@ -117,7 +122,7 @@ flowchart LR
 | # | Page | What it covers |
 |---|---|---|
 | 01 | [Setup from zero](docs/01-setup-from-zero.md) | Obsidian, Python, Claude Code, your first vault, first run, and connecting ChatGPT to the same vault |
-| 02 | [Vault structure](docs/02-vault-structure.md) | folders, raw versus wiki, naming, frontmatter, links |
+| 02 | [Vault structure](docs/02-vault-structure.md) | folders, raw versus wiki, naming, frontmatter, links, hub pages for the graph |
 | 03 | [Scope rule](docs/03-scope-rule.md) | what comes in, what stays out, decision pages |
 | 04 | [Claude history](docs/04-claude-history.md) | export, list, decide, import |
 | 05 | [ChatGPT history](docs/05-chatgpt-history.md) | same, plus the shared-account warning |
@@ -130,8 +135,9 @@ flowchart LR
 | 12 | [Backup and restore](docs/12-backup.md) | script, schedule, restore test |
 | 13 | [Lessons and pitfalls](docs/13-lessons-and-pitfalls.md) | what went wrong and the rule it became |
 | 14 | [Quality chain](docs/14-quality-chain.md) | cheap agents analyse, others check, a script audits |
-| 15 | [Optional tools](docs/15-optional-tools.md) | graph tool, speech to text, second agent, scheduled tasks |
+| 15 | [Optional tools](docs/15-optional-tools.md) | speech to text, second agent, scheduled tasks |
 | 16 | [Make it yours](docs/16-make-it-yours.md) | pick an Obsidian theme, color the graph by folder, optional folder colors |
+| 17 | [Daily use](docs/17-daily-use.md) | what to say: add, ask, note, task, change a rule, wrap up |
 
 ## Requirements
 
@@ -173,17 +179,17 @@ Do not publish your vault. If you build a public template from your own work:
 Tested on Windows 11 with PowerShell 5.1 and Python 3.14:
 - the doctor on a clean vault (0 findings) and on a vault with deliberately injected faults (broken link, empty file, deleted and changed raw file, future date, BOM, stray root file, missing privacy field, missing frontmatter, missing decision fields): all detected;
 - `backup-vault.ps1` and `test-restore.ps1` (backup, restore, doctor on the restored copy, error log on a missing source);
-- `list_export_titles.py` on synthetic Claude and ChatGPT export files;
+- `schedule-backup.ps1`: a daily task was created, run and removed, with spaces and accents in the folder names;
+- `list_export_titles.py` with `tests/test_list_export_titles.py` (8 checks on invented Claude and ChatGPT exports, also split ones), and its title list on a real Claude export;
 - `youtube_list.py` on a public channel (tested by the author on a public channel with network access; the offline parts were re-run independently): listing, the resume file not being overwritten, `--mark` with a valid and an invalid status, and the incomplete list;
 - Codex CLI 0.172.0 started in a copy of `vault-template/`: `codex debug prompt-input` shows that it loads `AGENTS.md` by itself and does not load `CLAUDE.md`;
+- `link_check.py` with `tests/test_link_check.py` (12 checks on an invented vault) and on the example vault (nothing found);
 - `recent_sessions.py` with `tests/test_recent_sessions.py` (19 checks on invented session files) and on real Claude Code and Codex session files.
-
-Known limit: newer ChatGPT exports may split chats into several `conversations-*.json` files; `list_export_titles.py` only reads `conversations.json`.
 
 Used by the author in a real working vault on Windows (November 2026):
 - importing the Claude, ChatGPT and Gemini (Google Takeout) histories and a Google Drive folder, with the menu steps described in the guide;
 - the NotebookLM command-line steps for YouTube transcripts and summaries;
-- a daily scheduled backup with `schtasks`;
+- a daily scheduled backup to a cloud folder;
 - the folder colors in the graph view.
 
 These are real, but the apps change their menus often, so check each step against what you see on screen.

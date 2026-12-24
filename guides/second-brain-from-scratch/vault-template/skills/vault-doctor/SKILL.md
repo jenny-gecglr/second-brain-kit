@@ -26,7 +26,8 @@ description: Health check for this Obsidian vault (broken links, empty files, ch
 | `raw/` deleted or changed | raw must never change | STOP, tell the owner, restore from backup |
 | Future date | written from a wrong clock | check the computer clock, fix with approval |
 | Canvas target missing | canvas points to a missing note, makes empty nodes | move the canvas with its notes, or remove it |
-| Orphan or not in INDEX | nothing links to it | add to `INDEX.md` or link from a related page |
+| Not in INDEX | missing from the catalog | add to `INDEX.md` |
+| Orphan | no other note links to it (a line in `INDEX.md` does not count) | link it with its hub, both ways; `tools/link_check.py` shows what is missing |
 
 ## Limits
 - Structure only. It does not check whether content is true.

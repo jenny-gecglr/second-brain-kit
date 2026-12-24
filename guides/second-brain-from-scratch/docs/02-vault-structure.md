@@ -4,6 +4,7 @@
 MyVault/
   AGENTS.md          the constitution: every rule, read at the start of every session
   CLAUDE.md          short entry point that sends Claude Code to AGENTS.md
+  Notes and tasks.md quick notes and tasks you say in the chat (see chapter 17)
   raw/               INBOX: exports, transcripts, clippings. Never edited by the agent
     exports/ transcripts/ clippings/ srt/ analytics/ notes/
   wiki/              COMPILED knowledge. Only the agent writes here
@@ -12,7 +13,7 @@ MyVault/
     sources/ rules/ decisions/ lessons/ formulas/ tools/ syntheses/ channels/ competitors/
   outputs/           things you will copy and use (reports, drafts, doctor report)
   conversations/     one folder per imported chat that is off your main topic
-  tools/             small check scripts (vault_doctor.py, recent_sessions.py)
+  tools/             small check scripts (vault_doctor.py, link_check.py, recent_sessions.py)
   skills/            written methods the agent reads before a job (Skill-list.md)
   templates/         page templates with frontmatter
 ```
@@ -72,6 +73,41 @@ Templates exist in `templates/` for decision, lesson, source, rule and formula. 
 
 ## Links
 Use `[[page-name]]`. Obsidian then shows backlinks and a graph. The doctor reports broken links and orphan pages so the graph stays connected.
+
+## Hub pages: how the graph gets its "balls"
+A hub page is the main page of a topic. It links every page of that topic, and those pages link back, so the graph shows one big dot with its notes around it. This is what turns a pile of files into a second brain: from one note you reach everything that belongs to it. So it is a required part of every import, not an extra. You do not draw it by hand. It happens in this order:
+
+| When | What happens | Who |
+|---|---|---|
+| You copy the template | the folders are already there; the graph is almost empty | you |
+| You import a source (chapters 04 to 09) | the agent shows the groups it found and you choose | you decide |
+| After your yes | it writes the pages, one hub page for every channel and every topic with two or more pages, and the links between them | the agent |
+| In the same operation | it updates `INDEX.md` and `log.md` and runs the link check and the doctor, which report broken links, pages without a hub and pages nobody links to | the agent |
+| A new folder with notes appears | it tells you, and you add a color for it ([chapter 16](16-make-it-yours.md)) | you pick the color |
+| A category has two or more hubs | a main hub joins them, for example "Work" or "Learning" | you name it, the agent builds it |
+| Later, with every new piece of information you approve | existing pages are updated, new pages are added to their hub and linked to related pages | the agent |
+
+So the graph has levels: **top page, main hubs, topic hubs, notes**, with links between topics across them. It starts small and gets denser with every import.
+
+A channel hub lives in its own folder under `wiki/sources/`. A topic hub that joins notes from several folders, and every main hub, lives in `wiki/syntheses/`. The top page is `wiki/syntheses/my-second-brain.md`; the template has it already. It links every main hub, so no topic stays an island.
+
+**Links between topics** are the second half. When a lesson from one topic helps another, the two pages link to each other. The agent writes a link when the text itself gives the reason, and shows you the ones it only guesses.
+
+**See what is missing yourself.** The kit has its own small link checker. It only reads, needs nothing installed besides Python and uses no AI:
+```powershell
+python -I -X utf8 tools/link_check.py
+```
+| It says | Meaning |
+|---|---|
+| `ALONE` | the page is connected to nothing |
+| `ISLAND` | a group of pages is linked inside, but not to the rest |
+| `NO HUB` | the page has a link, but no hub page is linked with it both ways |
+| `ONE WAY` | the page has no hub yet: a hub links to it, but it does not link back |
+| `MENTION` | the page names another page in its text without linking to it |
+
+It compares names and links, not meaning. So say `link check` to the agent: it runs the script, adds the related pages it finds by reading, and proposes the links with a reason. You approve, then it writes them.
+
+**Already have a vault from this kit?** Copy `vault-template/tools/link_check.py` and the new `vault_doctor.py` into your vault's `tools` folder and `vault-template/wiki/syntheses/my-second-brain.md` into your `wiki/syntheses`, `vault-template/Notes and tasks.md` into the vault root, and the new `scripts` files into your `scripts` folder. In `AGENTS.md` replace rule 7 of section 1, the part "Hub pages and links" of section 4 and all of section 5. Add `[[my-second-brain]]` to `wiki/INDEX.md`. Then ask: `List the topics in wiki/ that have two or more pages and no hub page, and the pages without any link. Propose the hubs and links, and write nothing until I say yes.`
 
 ## Graph colors (optional)
 Obsidian can color graph nodes by folder (Settings, Graph view, Groups). When you add a new folder that will hold notes, add a group for it. This setting is stored in `.obsidian/graph.json`; edit it only while Obsidian is closed, and copy the file first.

@@ -2,13 +2,6 @@
 
 None of these are needed for the base vault. Add one only when you have a reason, and write a short tool note in `wiki/tools/` when you do (what you installed, where, how to remove it).
 
-## graphify (knowledge graph from a folder)
-- What: reads a folder of notes and builds a graph of concepts and links, with a report of the most connected ideas and the ones left alone. Each link is labelled as written in the text, inferred, or ambiguous.
-- Package name on PyPI: `graphifyy` (two y). Install it in its **own isolated Python environment**, not into your system Python, and read its project page before using it.
-- Use it on **small parts** of the wiki (it spends model tokens on the documents), never on `raw/` or private notes.
-- Output goes to a **separate copy** first. Do not edit generated pages. Move a generated canvas only together with its notes (see lesson 3 in [13](13-lessons-and-pitfalls.md)).
-- Use the report as a to-do list for missing cross links, not as new knowledge.
-
 ## Whisper (speech to text)
 - What: turns audio into timed text or subtitles on your own PC, so audio and video can become sources.
 - Install it **outside the vault** in its own Python environment. Test it on a short clip first and measure the speed on your PC before planning long files.

@@ -19,3 +19,9 @@ privacy: open
 
 ## How it was checked
 A cheap agent filed the summaries, a script looked every number up in the transcripts, a stronger model spot-checked and wrote a short report, and the owner approved. See [[lessons/chain-in-practice]].
+
+## Top page
+[[my-second-brain]]
+
+## Related topics
+[[import-decisions]] and [[working-with-the-agent]]

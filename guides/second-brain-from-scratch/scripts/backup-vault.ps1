@@ -35,7 +35,7 @@ try {
     [IO.Compression.ZipFile]::CreateFromDirectory($Source, $tmp, [IO.Compression.CompressionLevel]::Optimal, $false)
     Move-Item -LiteralPath $tmp -Destination $zip -Force
 
-    Get-ChildItem -LiteralPath $Destination -Filter ("{0}_*.zip" -f $name) |
+    Get-ChildItem -LiteralPath $Destination -Filter ("{0}_????-??-??.zip" -f $name) |
         Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-$KeepDays) } |
         Remove-Item -Force
 

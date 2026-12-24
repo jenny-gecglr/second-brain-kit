@@ -1,11 +1,12 @@
 # 11. Keeping the vault current
 
-A second brain is only useful if it stays true. Updating is small, regular and always ends the same way: index, log, doctor.
+A second brain is only useful if it stays true. Updating is small, regular and always ends the same way: links, index, log, doctor.
 
 ## The closing routine (after every operation)
-1. `wiki/INDEX.md` lists every new or changed page.
-2. One line is appended to `wiki/log.md`: `- 2026-01-31 14:20 | INGEST | source -> pages | what changed`.
-3. `python -I -X utf8 tools/vault_doctor.py`, and the report is **read**.
+1. Every new page is linked with its hub, both ways; `python -I -X utf8 tools/link_check.py` shows what is missing ([Hub pages](02-vault-structure.md#hub-pages-how-the-graph-gets-its-balls)).
+2. `wiki/INDEX.md` lists every new or changed page.
+3. One line is appended to `wiki/log.md`: `- 2026-01-31 14:20 | INGEST | source -> pages | what changed`.
+4. `python -I -X utf8 tools/vault_doctor.py`, and the report is **read**. If raw files were added and the report shows no error for `raw/`, run it once more with `--snapshot`. That protects the new files too.
 
 ## Per source
 
@@ -25,7 +26,7 @@ A second brain is only useful if it stays true. Updating is small, regular and a
 - Keep the previous version of any master in `raw/` with the date.
 
 ## Weekly lint
-Once a week (or after a big job) run the doctor, read the report, and ask the agent for a short summary: counts, top three findings, proposed fixes. Fix **with approval, one at a time**. Then run the doctor again and show the count dropped.
+Once a week (or after a big job) run the doctor and the link check, read the reports, and ask the agent for a short summary: counts, top three findings, proposed fixes. Fix **with approval, one at a time**. Then run the doctor again and show the count dropped.
 
 ## Things that go stale
 - `[UNVERIFIED]` claims older than 14 days: check them or delete them (this is manual: the doctor counts them but does not read their age).

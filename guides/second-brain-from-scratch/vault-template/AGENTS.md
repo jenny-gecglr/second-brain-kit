@@ -19,7 +19,7 @@
 4. **No self-approval.** A checkmark comes from a check script's output, never from the model that wrote the work.
 5. **Irreversible actions need a yes:** deleting files, rewriting a whole rule file, publishing, sending messages.
 6. **No retroactive changes.** A new rule applies to future work only.
-7. **New topic: ask first.** When a new topic comes up, ask "Shall I add this to the second brain?" before writing. Never save on your own initiative: propose it, and write after approval.
+7. **Ask at the moment, save after a yes.** When something worth keeping comes up in any conversation (a decision, a rule, a lesson, a new topic, a fact about the owner's work that will still matter in a few months; not passing remarks), ask right then: "Shall I save this to the second brain?" and name in one line what you would write and on which page. Do not wait for the end of the session, and never save without a yes. After a yes, write it at once, linked to its hub. After a no, do not ask again about the same thing.
 8. **Agents do not invent rules.** For work that has written rules, follow the rule file and name it in your report. If no rule exists, stop and ask. Never rewrite the owner's own titles, copy or messages; you may only suggest.
 
 ## 2. Behaviour principles
@@ -36,22 +36,36 @@ wiki/         COMPILED knowledge. Only the agent writes here.
   log.md      append-only chronological log
   sources/ rules/ decisions/ lessons/ formulas/ tools/ syntheses/ channels/ competitors/
 outputs/      files the owner will copy and use (reports, drafts)
-tools/        small check scripts (vault_doctor.py, recent_sessions.py ...)
+Notes and tasks.md  the owner's quick notes and tasks, kept by the agent
+tools/        small check scripts (vault_doctor.py, link_check.py, recent_sessions.py ...)
 skills/       written methods ("skills") the agent reads before a job
 templates/    page templates (frontmatter)
-conversations/ one folder per imported chat that is not about your main topic
+conversations/ one folder per imported chat that is not about your main topic; the note has the chat's name, never "note"
 ```
 Ownership: `raw/` is the owner's, `wiki/` is the agent's, `outputs/` is shared, `tools/` changes need the owner's approval.
 
 ## 4. Page types
 Every wiki page starts with YAML frontmatter. Links use `[[wikilink]]`. Dates are `YYYY-MM-DD`. Templates live in `templates/` (decision, lesson, source, rule, formula). Page names are meaningful words, never numbers, and carry no date (the date lives in the frontmatter). When you create a new folder that will hold notes, tell the owner so they can add a graph color group for it (the owner picks the color).
 
+**Hub pages and links (required).** Without links this is only a pile of files. Every channel, and every topic with two or more pages, gets one hub page, the "ball" in the graph. Make it in the same operation as the pages, after the owner's yes. This covers `wiki/` and `conversations/`. An import is not finished until `python -I -X utf8 tools/link_check.py` shows no ALONE, ISLAND, NO HUB or ONE WAY for the new pages; a link from `INDEX.md` does not count.
+- Where the hub lives: a channel or source hub in its own folder, `wiki/sources/<name>/`; a topic that spans several folders in `wiki/syntheses/` with `type: synthesis`.
+- The hub has a meaningful name, says in a few lines what the topic is, and links every page beneath it. Each of those pages links back to the hub.
+- Link a page to related pages of other topics too, but only where there is a reason. If the text itself says it, write the link. If you only suspect it, show it to the owner as a guess and write it after a yes. During an import the links that are in the text need no second yes. No links just to fill the graph.
+- A single page that has no hub yet links to the closest existing hub, and that hub links back. If nothing fits, link it to the top page, both ways, and tell the owner.
+- **Main hubs.** The hubs are connected too. As soon as a main category (for example work, learning, health, one channel family) has two or more hubs, it gets a main hub in `wiki/syntheses/` that links them, and they link back. The owner names the main categories; propose them, do not invent them.
+- **Top page.** `wiki/syntheses/my-second-brain.md` links every main hub, and every hub that has no main hub yet; they link back. So no topic stays an island.
+- **It grows with every new piece of information.** First update the pages that already cover it, then add new pages, and in the same operation add them to their hub, link them to related pages and, if a new topic appeared, connect its hub to the main hub.
+
 ## 5. Operations
 After every operation: update `wiki/INDEX.md` and append one line to `wiki/log.md`:
 `- 2026-01-31 14:20 | INGEST | raw/transcripts/x.txt -> sources/x | 1 page created`
 
-- **INGEST** ("ingest <file>"): read the source, update existing pages first, create a new page only if needed, compute numbers with code, never overwrite on conflict (add a `> CONFLICT:` block and ask), then index and log.
+- **INGEST** ("ingest <file>"): read the source, update existing pages first, create a new page only if needed, link every page to its hub (section 4), compute numbers with code, never overwrite on conflict (add a `> CONFLICT:` block and ask), then link check, index, log and doctor. If raw files were added: when the doctor shows no error for `raw/`, run it once more with `--snapshot`, so the new files are protected too.
 - **QUERY** ("ask: <question>"): read `INDEX.md`, then the relevant pages. Answer with sources and labels. Offer to save a lasting answer under `wiki/syntheses/`.
+- **NOTE / TASK** ("note: ...", "task: ...", "done: ...", "show my tasks"): write one dated line in the owner's words in `Notes and tasks.md` under Notes or Tasks, or move the task to Done. This needs no approval, index or log line. Never delete a line.
+- **DECIDE** ("from now on ...", "change this rule"): search `AGENTS.md`, `wiki/rules/`, `skills/` and `tools/` for the old version. Show the decision page you would write (one decision, one page, `supersedes:` if it replaces one) and the places to change. Write both after one yes.
+- **CLOSE** ("wrap up", or when a work session ends): list what was done, what is open and what waits for the owner. Propose the decisions and lessons worth saving, with the page each one goes to. Write them in the same session after a yes, linked to their hub.
+- **LINK** ("link check", after every import and weekly): run `python -I -X utf8 tools/link_check.py`. It lists pages without a hub, pages that stand alone and pages that name another page without linking to it. Then look yourself for related pages in different topics. For each proposal name both pages and the reason, marked `in the text` or `guess`. Write after approval.
 - **LINT** ("lint", weekly): run `python -I -X utf8 tools/vault_doctor.py`, read the report, tell the owner the top findings, fix only with approval.
 
 ## 6. Scope rule (what comes in)

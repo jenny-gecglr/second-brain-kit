@@ -9,32 +9,30 @@ Your vault is plain files, so backup is easy. The part people skip is proving th
 | Disk failure or lost PC | | the zip is stored in a cloud-synced folder, not only on the disk |
 | Silent damage | a file turns empty or changes unnoticed | the doctor (empty files, and raw files that changed since your last `--snapshot`) |
 
-Run the commands below from the **vault root**, after copying the `scripts` folder into the vault (see [01](01-setup-from-zero.md), step 4). If a path contains spaces, wrap it in quotes (in the `schtasks` line use `\"` around such paths).
+Run the commands below from the **vault root**, after copying the `scripts` folder into the vault (see [01](01-setup-from-zero.md), step 4). Keep the quotes: they make folder names with spaces work.
 
-## Step 1. Pick a destination that leaves this PC
-A folder inside Google Drive for desktop, OneDrive or Dropbox. The script writes a normal zip to that folder and the sync app uploads it. Check that the sync app is running.
+## Step 1. Pick a folder that leaves this PC
+A folder inside Google Drive for desktop, OneDrive or Dropbox. The script writes a normal zip there and the sync app uploads it. With Google Drive for desktop the folder is usually `G:\My Drive\VaultBackups`; look in File Explorer for the letter on your PC. Check that the sync app is running, and do not share that folder with anyone: the zip holds your whole vault.
 
-## Step 2. Run the script once by hand
+## Step 2. Set up the daily backup (one command)
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\backup-vault.ps1 `
-  -Source "C:\Users\YOU\Documents\MyVault" -Destination "D:\VaultBackups" -KeepDays 30
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\schedule-backup.ps1 -Destination "G:\My Drive\VaultBackups"
 ```
-It builds the zip in the temp folder first and only then moves it to the destination, so a half-written zip never replaces a good one. It deletes archives of this vault older than `-KeepDays`. It writes a one-line log to `%LOCALAPPDATA%\vault-backup.log` (success or error).
+It makes the first backup at once and then one every day at 21:00. If the PC is off at 21:00, the backup runs when you are back. Add `-Time 13:30` for another time or `-KeepDays 60` to keep backups longer than 30 days. Run it again to change something. To stop it, use `-Remove` in place of `-Destination ...`; your zips stay.
 
-Note: `Compress-Archive` can fail on very large vaults (a single archive over about 2 GB) or on files another program has locked. If that happens, close Obsidian and retry, or use another zip tool.
+You can also ask the agent: `Set up the daily backup to my Google Drive folder with scripts/schedule-backup.ps1.`
 
 ## Step 3. Test the restore (do this once, then monthly)
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\test-restore.ps1 `
-  -Source "C:\Users\YOU\Documents\MyVault" -Destination "D:\VaultBackups"
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\test-restore.ps1 -Source "C:\Users\YOU\Documents\MyVault" -Destination "G:\My Drive\VaultBackups"
 ```
 It unzips the newest archive to a temp folder, compares file counts with the live vault and runs the doctor on the copy, then deletes the copy. If counts differ a little (you edited since the backup) that is fine; large differences are not.
 
-## Step 4. Schedule it (daily at 21:00)
-```powershell
-schtasks /Create /SC DAILY /ST 21:00 /TN "VaultBackup" /TR "powershell -NoProfile -ExecutionPolicy Bypass -File C:\path\to\scripts\backup-vault.ps1 -Source C:\path\to\MyVault -Destination D:\VaultBackups"
-```
-Check it exists with `schtasks /Query /TN "VaultBackup"`. Remove it with `schtasks /Delete /TN "VaultBackup" /F`. The task runs only when the PC is on; if your PC is usually off at 21:00, pick a time when it is on. Look at `vault-backup.log` now and then to see that runs succeed.
+## Good to know
+- One zip per day: a second run on the same day replaces that day's zip. Only zips of this vault older than `-KeepDays` are deleted.
+- The zip is built in the temp folder first and only then moved, so a half-written zip never replaces a good one.
+- Each run writes one line to `%LOCALAPPDATA%\vault-backup.log`, success or error. Look at it now and then. If a run failed because a file was locked, close Obsidian and run step 2 again.
+- One backup by hand, without a schedule: `scripts\backup-vault.ps1` with `-Source` and `-Destination`.
 
 ## Restoring
 1. Close Obsidian.

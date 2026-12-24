@@ -19,3 +19,6 @@ NotebookLM summary, not verbatim.
 
 ## Not taken
 The intro and the sign-off.
+
+## Hub
+[[example-kitchen-channel]]

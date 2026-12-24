@@ -19,6 +19,10 @@ Report: `outputs/vault-doctor/vault-doctor-report.md` (overwritten each run). Ex
 |---|---|
 | ERROR | broken `[[link]]`, empty (0 byte) file, file deleted or changed in `raw/`, canvas pointing to a missing note, future-dated entry |
 | WARNING | unexpected file in the vault root, BOM, mojibake, missing frontmatter or `type:`, decision page missing a field, bad log line, imported chat note without `privacy:`, `AGENTS.md` over 200 lines |
-| INFO | page not in `INDEX.md`, orphan page, same page name in two folders, density of `[UNVERIFIED]` |
+| INFO | page not in `INDEX.md`, orphan page (no other note links to it; `INDEX.md` does not count), same page name in two folders, density of `[UNVERIFIED]` |
+
+Part of: [[my-second-brain]]
+
+For hub pages and missing links in detail run `python -I -X utf8 tools/link_check.py`. It is read-only too.
 
 Limit: it checks **structure only**. It cannot tell whether a fact is true. That is the job of the quality chain (see `AGENTS.md` section 7).

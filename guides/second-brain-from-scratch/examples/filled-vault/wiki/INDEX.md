@@ -6,6 +6,12 @@ updated: 2026-03-10
 
 > Invented example vault: every page below was written for this demonstration.
 
+## Hub pages (start here)
+- [[my-second-brain]]: top page, joins the three below
+- [[example-kitchen-channel]]: the imported channel with its cards, lessons and rules
+- [[import-decisions]]: what comes into this vault
+- [[working-with-the-agent]]: lessons about agent work
+
 ## Decisions
 - [[decisions/chat-history-import-scope]]: which chats are imported and which are skipped
 - [[decisions/never-import-personal-documents]]: categories that are never imported

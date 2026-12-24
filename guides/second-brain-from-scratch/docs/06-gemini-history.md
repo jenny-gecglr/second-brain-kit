@@ -13,7 +13,7 @@ Gemini history does not come as a single "conversations" file. You get it throug
 Keep the downloaded zip in a normal downloads folder, **not** inside the vault. Unzip it in a temporary folder outside the vault. Copy only the files you decided to keep into `raw/exports/gemini/<export-date>/`.
 
 ## 3. List what is there, then decide
-The activity file is not shaped like the Claude or ChatGPT exports, so `list_export_titles.py` will say "layout not recognised". Ask the agent to list the **titles or first lines only**, group them, and show a TAKE / SKIP / LATER table. Example groups that came up in practice:
+The activity file is not shaped like the Claude or ChatGPT exports, so `list_export_titles.py` will say "No conversations.json found". Ask the agent to list the **titles or first lines only**, group them, and show a TAKE / SKIP / LATER table. Example groups that came up in practice:
 
 | Group | Typical decision |
 |---|---|
@@ -30,5 +30,5 @@ A Gem is a saved instruction. If it contains a master prompt you still use, keep
 ## 5. Notebooks (NotebookLM)
 NotebookLM notebooks are **not** in Takeout. See [09 NotebookLM notebooks](09-notebooklm-notebooks.md).
 
-## 6. Log and doctor
-Update the index, append to the log, run `vault_doctor.py`.
+## 6. Links, log and doctor
+The agent makes the [hub page and links](02-vault-structure.md#hub-pages-how-the-graph-gets-its-balls) for every topic. Then update the index, append to the log, run `vault_doctor.py`.

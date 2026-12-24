@@ -13,3 +13,6 @@ Readers said recipes with many pans were skipped (`[OWNER]`, 2026-03-10). The se
 
 ## How to check it (code if possible)
 Count the number of "pan" mentions and the minutes in each draft with a script; the agent only reads the result. Rule 2 is not measured by code yet: marked "not measured".
+
+## Hub
+[[example-kitchen-channel]]

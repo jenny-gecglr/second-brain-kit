@@ -1,7 +1,7 @@
 # Vault doctor report
 
-- Date: 2026-11-17 15:14
-- Scanned: 27 notes (.md), 51 files
+- Date: 2026-12-25 02:39
+- Scanned: 31 notes (.md), 58 files
 - raw snapshot dated 2026-11-17T15:08:14
 
 ## Summary
@@ -25,13 +25,13 @@
 | Skill-list.md names a folder that does not exist | WARNING | 0 (ok) |
 | AGENTS.md is over 200 lines | WARNING | 0 (ok) |
 | Wiki page missing from INDEX.md | INFO | 0 (ok) |
-| Orphan wiki page (no page links to it) | INFO | 0 (ok) |
+| Orphan page (no other note links to it) | INFO | 0 (ok) |
 | Same page name in different folders | INFO | 0 (ok) |
 
 ## [UNVERIFIED] density (top 10 pages)
-- `AGENTS.md`: 1
 - `wiki/lessons/outputs-check-report-note.md`: 1
 - `wiki/tools/drive-folder-map.md`: 1
 - `wiki/tools/vault-doctor.md`: 1
+- `AGENTS.md`: 1
 
 > This report only informs. Fixes are made one by one, with the owner approval.

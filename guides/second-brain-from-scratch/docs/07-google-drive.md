@@ -43,7 +43,8 @@ The skipped categories are written down **by category name only** (never by file
 1. Download or copy each chosen file into `raw/notes/` (unchanged).
 2. Ask the agent to write a note under `wiki/` (a summary, or a verbatim page if you want the exact text), with `[SOURCED]` and the Drive file name in the frontmatter.
 3. Agents do not read images or videos here: a one-line description is enough.
-4. Update the index, append to the log, run the doctor.
+4. Make the [hub page and links](02-vault-structure.md#hub-pages-how-the-graph-gets-its-balls) for every topic you took, in the same operation.
+5. Update the index, append to the log, run the doctor.
 
 ## Google files (Docs, Sheets)
 Google Docs and Sheets are not ordinary files. Download them as `.docx` or `.xlsx` (or `.csv` for sheets) into `raw/notes/` before importing, or read them through the connector. Never edit the Google original from the vault.

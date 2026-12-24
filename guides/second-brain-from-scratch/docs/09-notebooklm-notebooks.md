@@ -21,8 +21,8 @@ Card contents (use `templates/source.md`):
 - what you did not take and why.
 Put cards in `wiki/sources/notebooklm/`. Group them by topic in `INDEX.md` instead of making a heading just for NotebookLM.
 
-## Step 4. Check and log
-Quality chain, then index, log, doctor.
+## Step 4. Check, link and log
+Quality chain, then the [hub page and links](02-vault-structure.md#hub-pages-how-the-graph-gets-its-balls) for every topic, then index, log, doctor.
 
 ## If the tool will not connect
 - Sign in again with the tool's own login command (Google sign-in is always yours).

@@ -9,3 +9,4 @@ status: active        # active | superseded | reverted
 ## Why
 ## Scope (from which point on)
 ## What does not change
+## Hub (link to the topic's hub page)

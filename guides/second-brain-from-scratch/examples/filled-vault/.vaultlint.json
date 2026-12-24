@@ -1,0 +1,5 @@
+{
+  "index": "wiki/INDEX.md",
+  "root_allowed": ["AGENTS.md", "CLAUDE.md", "GEMINI.md", "README.md", "Welcome.md", "Notes and tasks.md"],
+  "ignore": ["templates/*", "skills/*", "outputs/*"]
+}

@@ -15,7 +15,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $name = Split-Path -Leaf $Source
-$zip = Get-ChildItem -LiteralPath $Destination -Filter ("{0}_*.zip" -f $name) |
+$zip = Get-ChildItem -LiteralPath $Destination -Filter ("{0}_????-??-??.zip" -f $name) |
     Sort-Object LastWriteTime -Descending | Select-Object -First 1
 if (-not $zip) { throw "No archive found in $Destination" }
 

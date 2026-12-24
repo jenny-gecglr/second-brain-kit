@@ -10,7 +10,7 @@ Most second brains stall in one of two places: there is no clear first step, or 
 
 **Needs:** Python 3 for every script. The guide adds Obsidian and Claude Code (ChatGPT can be connected to the same vault as an option), and its install and backup steps are written for Windows 10 or 11. The YouTube skill needs `yt-dlp` and the NotebookLM CLI (`nlm`) signed in to your own Google account. A free TMDB API key only to run the watch journal on your own history.
 
-**Tested with:** Python 3.12 on Ubuntu (GitHub Actions runs the self-tests of the three script skills and of the guide's session list on every push) and on Windows 11.
+**Tested with:** Python 3.12 on Ubuntu (GitHub Actions runs the self-tests of the three script skills and of the guide's session list, link check and chat export list on every push) and on Windows 11.
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg) ![Guide: 1](https://img.shields.io/badge/guide-1-1F3026.svg) ![Claude Code skills: 4](https://img.shields.io/badge/Claude%20Code-4%20skills-582377.svg) ![Self-test](https://github.com/jenny-gecglr/second-brain-kit/actions/workflows/selftest.yml/badge.svg)
 
@@ -75,7 +75,7 @@ cp -r second-brain-kit/skills/obsidian-second-brain-vault-checker ~/.claude/skil
 
 Change the skill name for another one, or copy all four with `cp -r second-brain-kit/skills/* ~/.claude/skills/`. The commands are written for bash; on Windows use Git Bash.
 
-Step 1 is a guide, not a skill: do not copy it into the skills folder. Open `guides/second-brain-from-scratch/README.md` and follow its Quick start and its 16 chapters in `docs/`.
+Step 1 is a guide, not a skill: do not copy it into the skills folder. Open `guides/second-brain-from-scratch/README.md` and follow its Quick start and its 17 chapters in `docs/`.
 
 ## Where each one fits
 
@@ -118,7 +118,7 @@ flowchart TD
         GATEJ["Only you accept or drop titles in Review.md"]
         OUTJ["Journal tables and HTML page"]
     end
-    CI["Self-tests of the three script skills and the session list, run in GitHub Actions"]
+    CI["Self-tests of the three script skills and the guide's tools, run in GitHub Actions"]
 
     INEXP --> SCOPE --> VAULT
     INYT --> YLIST --> YNLM --> YCHEAP --> YCHECK --> GATEYT --> VAULT

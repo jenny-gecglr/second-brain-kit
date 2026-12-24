@@ -1,6 +1,6 @@
 # 16. Make it yours: theme and folder colors
 
-The fun part. The vault works without this chapter, but a second brain you enjoy opening is one you will actually use. Nothing here touches your notes: it only changes how Obsidian looks.
+The fun part. Do it after your first import: before that the graph has almost no dots to color. The vault works without this chapter, but a second brain you enjoy opening is one you will actually use. Nothing here touches your notes: it only changes how Obsidian looks.
 
 ## 1. Pick a theme
 1. Open Obsidian, then **Settings** (the cog at the bottom left).
@@ -27,10 +27,13 @@ The graph view shows your notes as dots and links as lines. Groups let you color
 5. Click the **colored circle** and choose the color.
 6. Repeat for each folder.
 
-Suggested starting groups for this vault:
+**The vault template already has this set up:** a color for each folder and arrows that show the direction of each link (`.obsidian/graph.json`). Open the graph after your first import and you see it. Change any color with the steps above. If your graph has no arrows, switch on **Arrows** in the **Display** section of the same cog menu.
+
+The groups in the template, and what you may add:
 
 | Query | Meaning | Pick a color that feels like |
 |---|---|---|
+| `path:wiki/syntheses` | main hubs and topic hubs | the strongest color |
 | `path:wiki/sources` | what you learned from | calm, cool |
 | `path:wiki/rules` | rules | strong, clear |
 | `path:wiki/decisions` | your decisions | warm |

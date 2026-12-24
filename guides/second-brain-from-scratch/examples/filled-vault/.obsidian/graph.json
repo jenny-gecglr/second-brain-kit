@@ -1,0 +1,93 @@
+{
+  "collapse-filter": true,
+  "search": "(path:wiki OR path:conversations) -path:wiki/INDEX -path:wiki/log",
+  "showTags": false,
+  "showAttachments": false,
+  "hideUnresolved": true,
+  "showOrphans": true,
+  "collapse-color-groups": false,
+  "colorGroups": [
+    {
+      "query": "path:wiki/syntheses",
+      "color": {
+        "a": 1,
+        "rgb": 13935455
+      }
+    },
+    {
+      "query": "path:wiki/sources",
+      "color": {
+        "a": 1,
+        "rgb": 7317664
+      }
+    },
+    {
+      "query": "path:wiki/rules",
+      "color": {
+        "a": 1,
+        "rgb": 13208459
+      }
+    },
+    {
+      "query": "path:wiki/decisions",
+      "color": {
+        "a": 1,
+        "rgb": 11892282
+      }
+    },
+    {
+      "query": "path:wiki/lessons",
+      "color": {
+        "a": 1,
+        "rgb": 10269568
+      }
+    },
+    {
+      "query": "path:wiki/formulas",
+      "color": {
+        "a": 1,
+        "rgb": 11111369
+      }
+    },
+    {
+      "query": "path:wiki/tools",
+      "color": {
+        "a": 1,
+        "rgb": 9213861
+      }
+    },
+    {
+      "query": "path:wiki/channels",
+      "color": {
+        "a": 1,
+        "rgb": 6262729
+      }
+    },
+    {
+      "query": "path:wiki/competitors",
+      "color": {
+        "a": 1,
+        "rgb": 13197179
+      }
+    },
+    {
+      "query": "path:conversations",
+      "color": {
+        "a": 1,
+        "rgb": 8221800
+      }
+    }
+  ],
+  "collapse-display": false,
+  "showArrow": true,
+  "textFadeMultiplier": 0,
+  "nodeSizeMultiplier": 1.2,
+  "lineSizeMultiplier": 1,
+  "collapse-forces": true,
+  "centerStrength": 0.5,
+  "repelStrength": 10,
+  "linkStrength": 1,
+  "linkDistance": 150,
+  "scale": 1,
+  "close": false
+}

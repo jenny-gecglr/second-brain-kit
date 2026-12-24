@@ -8,4 +8,5 @@
 - 2026-03-08 | LESSON | shell alias deleted pages, restored from backup | lessons/shell-alias-deleted-pages
 - 2026-03-10 | INGEST | raw/transcripts/example-kitchen-channel (2 videos) -> sources, lessons, rules | 5 pages created, check report approved
 - 2026-03-10 | LESSON | the quality chain caught a misplaced number, with its check report | lessons/chain-in-practice, lessons/outputs-check-report-note
+- 2026-03-10 | LINK | link_check: ALONE 0, ISLAND 0, NO HUB 0, ONE WAY 0, MENTION 0 | syntheses/my-second-brain, syntheses/import-decisions, syntheses/working-with-the-agent
 - 2026-03-10 | LINT | vault_doctor: ERROR 0, WARNING 0, INFO 0 | outputs/vault-doctor

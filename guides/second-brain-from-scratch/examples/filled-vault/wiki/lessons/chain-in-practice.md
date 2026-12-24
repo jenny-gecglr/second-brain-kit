@@ -14,3 +14,6 @@ The number was moved to the right card before the owner saw the list. Without th
 
 ## Which rule it became
 `AGENTS.md` section 7, the quality chain.
+
+## Hub
+[[working-with-the-agent]]. The job was the import of [[example-kitchen-channel]].

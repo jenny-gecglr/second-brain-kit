@@ -14,3 +14,6 @@ Two rules for the newsletter were written, see [[newsletter-recipe-rules]]. Sour
 
 ## Which rule it became
 [[newsletter-recipe-rules]] rules 1 and 2.
+
+## Hub
+[[example-kitchen-channel]]

@@ -1,6 +1,6 @@
 # Filled example vault
 
-Everything in this folder is **invented**. It shows what the vault looks like after a few real operations: a chat-import decision, a Drive folder map, one YouTube channel imported with its check report, a lesson, a rule and a private note.
+Everything in this folder is **invented**. It shows what the vault looks like after a few real operations: a chat-import decision, a Drive folder map, one YouTube channel imported with its check report, a lesson, a rule, a private note, three hub pages that connect them, and the top page that joins them.
 
 How to use it:
 1. Open this folder in Obsidian (**Open folder as vault**) and look at the graph and the pages.

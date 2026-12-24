@@ -20,3 +20,6 @@ NotebookLM summary, not verbatim (the verbatim text is in `raw/transcripts/examp
 
 ## Not taken
 The intro and the sign-off.
+
+## Hub
+[[example-kitchen-channel]]

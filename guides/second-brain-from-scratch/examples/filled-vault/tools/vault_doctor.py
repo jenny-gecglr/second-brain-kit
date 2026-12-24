@@ -21,7 +21,8 @@ import os, re, sys, json, datetime, collections, hashlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 VAULT = os.path.dirname(HERE)
 SKIP_DIRS = {'.obsidian', '.git', 'node_modules', '__pycache__'}
-ROOT_ALLOWED = {'AGENTS.md', 'CLAUDE.md', 'GEMINI.md', 'Welcome.md', '.gitignore'}
+ROOT_ALLOWED = {'AGENTS.md', 'CLAUDE.md', 'GEMINI.md', 'Welcome.md', 'Notes and tasks.md', '.gitignore',
+                '.vaultlint.json', '.vaultlint-raw.json'}
 INDEX_NAMES = ('wiki/INDEX.md', 'wiki/log.md')
 MANIFEST = os.path.join(HERE, 'raw_manifest.json')
 QUIET = '--quiet' in sys.argv
@@ -98,6 +99,8 @@ def main():
         return 0
     files = list(walk_files())
     md = [p for p in files if p.lower().endswith('.md')]
+    # a link means the note, not a raw file with the same name
+    md.sort(key=lambda p: not rel(p).startswith(('wiki/', 'conversations/')))
     relset = {rel(p) for p in files}
     low_md = {rel(p)[:-3].lower(): rel(p) for p in md}
     by_name = collections.defaultdict(list)
@@ -138,7 +141,9 @@ def main():
             if tg is None:
                 out['broken_link'].append((rp, m.group(1).split('|')[0].rstrip('\\')))
             else:
-                inbound[tg] += 1
+                # a line in the index does not connect a note to its topic
+                if tg != rp and rp not in INDEX_NAMES and rp.startswith(('wiki/', 'conversations/')):
+                    inbound[tg] += 1
         if b.startswith(b'\xef\xbb\xbf'):
             out['bom'].append(rp)
         if re.search('Ã[ -¿]|Ä[°-¿\u009f]|Å[\u009f\u009e]', t):
@@ -199,6 +204,8 @@ def main():
         if rp.startswith('wiki/') and rp not in INDEX_NAMES:
             if rp not in idx_targets:
                 out['not_in_index'].append(rp)
+        if rp.startswith(('wiki/', 'conversations/')) and rp not in INDEX_NAMES \
+                and rp not in ('wiki/tools/vault-doctor.md', 'wiki/syntheses/my-second-brain.md'):  # kit pages
             if inbound[rp] == 0:
                 out['orphan'].append(rp)
     ap = os.path.join(VAULT, 'AGENTS.md')
@@ -265,7 +272,7 @@ def main():
         ('skill_folder_missing', 'Skill-list.md names a folder that does not exist', 'WARNING'),
         ('agents_long', 'AGENTS.md is over 200 lines', 'WARNING'),
         ('not_in_index', 'Wiki page missing from INDEX.md', 'INFO'),
-        ('orphan', 'Orphan wiki page (no page links to it)', 'INFO'),
+        ('orphan', 'Orphan page (no other note links to it)', 'INFO'),
         ('duplicate_name', 'Same page name in different folders', 'INFO'),
     ]
     ts = datetime.datetime.now()

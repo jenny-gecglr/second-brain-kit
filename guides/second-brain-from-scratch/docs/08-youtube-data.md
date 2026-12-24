@@ -88,9 +88,9 @@ wiki/lessons/<channel>/            one lesson page per cluster
 wiki/rules/<channel>/              one rule page per cluster + a combined rules page
 wiki/formulas/                     storytelling patterns (titles, hooks, calls to action) as patterns only
 ```
-The hub page ("ball", in graph terms) links every page of the channel, so the graph shows a connected cluster. Check for overlap with existing rules before writing: link to the existing page instead of repeating it, and show contradictions to the owner separately.
+The hub page ("ball", in graph terms) links every page of the channel, and each page links back, so the graph shows a connected cluster. Check for overlap with existing rules before writing: link to the existing page instead of repeating it, and show contradictions to the owner separately.
 
-Then update `INDEX.md`, append to `log.md`, add a graph color for the new folder, run the doctor.
+Then run the link check, update `INDEX.md`, append to `log.md`, add a graph color for the new folder, run the doctor.
 
 ## If a tool will not work
 - Say so and stop. Do not invent a result.

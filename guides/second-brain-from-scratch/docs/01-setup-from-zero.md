@@ -64,7 +64,7 @@ claude
 Read AGENTS.md, wiki/INDEX.md and the end of wiki/log.md. Then do the "First run" section of AGENTS.md:
 run the vault doctor with --snapshot and then without, show me the result, and ask me the questions
 needed to fill section 0 (who I am, my language, what this vault is for).
-Do not write anything outside AGENTS.md section 0 until I approve.
+Until I approve, write nothing except AGENTS.md section 0, the doctor's own files and one log line.
 ```
 Claude Code asks your permission before it runs a command. For the doctor and session list commands in this guide choose Yes, and read what it is about to run.
 3. Answer its questions. It should write section 0 of `AGENTS.md` and add one line to `wiki/log.md`.
@@ -149,7 +149,11 @@ python -I -X utf8 tools/recent_sessions.py --long
 
 Your old ChatGPT conversations do not come in with this step. To import them, see [05. ChatGPT history](05-chatgpt-history.md).
 
+Set up the daily backup now, it takes two minutes: [12. Backup](12-backup.md).
+
 Next: [02. Vault structure](02-vault-structure.md), then import your sources one by one (04 to 09).
+
+For what to say every day, see [17. Daily use](17-daily-use.md).
 
 ## Troubleshooting
 | Problem | Fix |

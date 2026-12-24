@@ -16,3 +16,6 @@ Drive as of 2026-03-04.
 
 ## What does not change
 Files stay in Drive. The vault keeps the map ([[tools/drive-folder-map]]) and notes written from the chosen files. See also [[decisions/never-import-personal-documents]].
+
+## Hub
+[[import-decisions]]

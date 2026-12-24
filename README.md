@@ -8,9 +8,9 @@
 
 Most second brains stall in one of two places: there is no clear first step, or the AI agent that keeps the notes quietly breaks them with links to notes that were never written and source files that were "tidied up". This kit puts the whole route in one place, from the first empty vault to the scripts that catch that damage; the guide and the YouTube skill write no note before your yes, and the checkers only report.
 
-**Needs:** Python 3 for every script. The guide adds Obsidian and Claude Code, and its install and backup steps are written for Windows 10 or 11. The YouTube skill needs `yt-dlp` and the NotebookLM CLI (`nlm`) signed in to your own Google account. A free TMDB API key only to run the watch journal on your own history.
+**Needs:** Python 3 for every script. The guide adds Obsidian and Claude Code (ChatGPT can be connected to the same vault as an option), and its install and backup steps are written for Windows 10 or 11. The YouTube skill needs `yt-dlp` and the NotebookLM CLI (`nlm`) signed in to your own Google account. A free TMDB API key only to run the watch journal on your own history.
 
-**Tested with:** Python 3.12 on Ubuntu (GitHub Actions runs the self-tests of the three script skills on every push) and on Windows 11.
+**Tested with:** Python 3.12 on Ubuntu (GitHub Actions runs the self-tests of the three script skills and of the guide's session list on every push) and on Windows 11.
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg) ![Guide: 1](https://img.shields.io/badge/guide-1-1F3026.svg) ![Claude Code skills: 4](https://img.shields.io/badge/Claude%20Code-4%20skills-582377.svg) ![Self-test](https://github.com/jenny-gecglr/second-brain-kit/actions/workflows/selftest.yml/badge.svg)
 
@@ -20,7 +20,7 @@ Follow the steps in order. Each folder has its own `README.md` with the full ins
 
 | Step | What it gives you | Folder | Start with |
 |---|---|---|---|
-| 1 | A vault built from zero: folders, a rules file the agent follows, daily use, imports, backups and a restore test. A guide, not a skill | [guides/second-brain-from-scratch](guides/second-brain-from-scratch/) | `python -I -X utf8 examples/filled-vault/tools/vault_doctor.py`, then its Quick start |
+| 1 | A vault built from zero: folders, a rules file the agent follows, Claude Code and optionally ChatGPT on the same vault, daily use, imports, backups and a restore test. A guide, not a skill | [guides/second-brain-from-scratch](guides/second-brain-from-scratch/) | `python -I -X utf8 examples/filled-vault/tools/vault_doctor.py`, then its Quick start |
 | 2 | Notes from a YouTube channel or video: source cards, lesson and rule pages and a hub page, written after your approval | [skills/youtube-to-second-brain](skills/youtube-to-second-brain/) | Ask Claude Code: `Add this channel to my second brain: <channel link>` |
 | 3 | A read-only check of the vault: broken links, changed source files, future dates, work the log does not mention | [skills/obsidian-second-brain-vault-checker](skills/obsidian-second-brain-vault-checker/) | `python -B -X utf8 scripts/vault_lint.py check "path/to/your/vault"` |
 | 4 | A checked handoff note for the next session, and a search for old versions of a rule you changed | [skills/session-handoff-notes](skills/session-handoff-notes/) | `python -B -X utf8 scripts/handoff.py new "path/to/your/project/HANDOFF.md" --root "path/to/your/project"` |
@@ -118,7 +118,7 @@ flowchart TD
         GATEJ["Only you accept or drop titles in Review.md"]
         OUTJ["Journal tables and HTML page"]
     end
-    CI["selftest.py of the three script skills, run in GitHub Actions"]
+    CI["Self-tests of the three script skills and the session list, run in GitHub Actions"]
 
     INEXP --> SCOPE --> VAULT
     INYT --> YLIST --> YNLM --> YCHEAP --> YCHECK --> GATEYT --> VAULT

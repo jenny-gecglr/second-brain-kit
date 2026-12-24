@@ -1,5 +1,7 @@
 # 05. Import your ChatGPT history
 
+This chapter brings your **old chats** in. To let ChatGPT itself work in the vault, see [step 7 of the setup](01-setup-from-zero.md#step-7-connect-chatgpt-to-the-same-vault-optional).
+
 Same method as [04](04-claude-history.md). The differences are the export and one extra risk: shared accounts.
 
 ## 1. Request the export

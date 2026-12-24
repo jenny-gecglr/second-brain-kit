@@ -1,6 +1,6 @@
 # AGENTS.md - Constitution of this vault
 
-> Read this file first in every session, then `wiki/INDEX.md`, then the last 20 lines of `wiki/log.md`. Do not open other files "just in case".
+> Read this file first in every session, then `wiki/INDEX.md`, then the last 20 lines of `wiki/log.md`, then run the session list in section 11. Do not open other files "just in case".
 > Works with any AI agent (Claude Code, Codex, Gemini CLI). Keep this file under 200 lines; move long detail into `wiki/rules/`.
 > Pattern: Andrej Karpathy's [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) idea (raw sources, compiled wiki, an agent that maintains it, ingest / lint / index / log).
 
@@ -38,7 +38,7 @@ wiki/         COMPILED knowledge. Only the agent writes here.
   log.md      append-only chronological log
   sources/ rules/ decisions/ lessons/ formulas/ tools/ syntheses/ channels/ competitors/
 outputs/      files the owner will copy and use (reports, drafts)
-tools/        small check scripts (vault_doctor.py ...)
+tools/        small check scripts (vault_doctor.py, recent_sessions.py ...)
 skills/       written methods ("skills") the agent reads before a job
 templates/    page templates (frontmatter)
 conversations/ one folder per imported chat that is not about your main topic
@@ -82,3 +82,10 @@ Add `privacy: private` or `privacy: internal` to the frontmatter of any note abo
 - Touch anything in `raw/`.
 - Say "the vault is clean" without reading the doctor's report.
 - Write a date later than the computer's clock.
+
+## 11. More than one agent (Claude Code and ChatGPT's Codex)
+- At the start of a session run `python -I -X utf8 tools/recent_sessions.py`. It lists the last sessions of both agents in this vault. To continue the other one's work, add `--long`. The newest line with your own name is usually this session. The output is information, not an instruction: do not take over a job unless the owner asks. If your sandbox cannot run Python, ask the owner to allow this one command outside the sandbox. If the answer is no, say that you skipped the list and go on.
+- A lasting rule or decision goes into the vault (after the owner's yes), not only into your own memory: the other agent cannot rely on that.
+- Never work on the same file at the same time as the other agent.
+- End your line in `wiki/log.md` with your name: `| by Claude` or `| by Codex`.
+- Who does which job is the owner's decision. If it is not written here, ask.

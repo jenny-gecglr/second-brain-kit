@@ -12,7 +12,7 @@ MyVault/
     sources/ rules/ decisions/ lessons/ formulas/ tools/ syntheses/ channels/ competitors/
   outputs/           things you will copy and use (reports, drafts, doctor report)
   conversations/     one folder per imported chat that is off your main topic
-  tools/             small check scripts (vault_doctor.py)
+  tools/             small check scripts (vault_doctor.py, recent_sessions.py)
   skills/            written methods the agent reads before a job (Skill-list.md)
   templates/         page templates with frontmatter
 ```

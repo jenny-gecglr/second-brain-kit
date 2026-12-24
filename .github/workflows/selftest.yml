@@ -24,3 +24,6 @@ jobs:
       - name: Self test, session-handoff-notes
         working-directory: skills/session-handoff-notes
         run: python -X utf8 scripts/selftest.py
+      - name: Self test, session list of the guide
+        working-directory: guides/second-brain-from-scratch
+        run: python -X utf8 tests/test_recent_sessions.py

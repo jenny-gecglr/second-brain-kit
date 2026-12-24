@@ -43,8 +43,9 @@ It does not change any note. It rewrites one report file, `examples/filled-vault
 ```powershell
 python -I -X utf8 tools/vault_doctor.py
 ```
-5. Import your sources one at a time, in the order of the guide below.
-6. Make it yours: pick a theme and color the graph by folder ([chapter 16](docs/16-make-it-yours.md)).
+5. Optional: connect ChatGPT to the same vault, so both agents follow the same rules ([docs/01, step 7](docs/01-setup-from-zero.md#step-7-connect-chatgpt-to-the-same-vault-optional)).
+6. Import your sources one at a time, in the order of the guide below.
+7. Make it yours: pick a theme and color the graph by folder ([chapter 16](docs/16-make-it-yours.md)).
 
 **Contents:** [Try it](#try-it-on-the-example-vault) · [Quick start](#quick-start) · [Why](#why-this-exists) · [What it looks like](#what-it-looks-like) · [What you get](#what-you-get) · [What makes it different](#what-makes-it-different) · [How it works](#how-it-works) · [The guide](#the-guide) · [Requirements](#requirements) · [Who does what](#who-does-what) · [Publishing your own version](#publishing-your-own-version) · [Tested](#tested) · [Credits](#credits) · [License](#license)
 
@@ -68,6 +69,7 @@ It grew out of a real vault built over several weeks, and the guide keeps the mi
 |---|---|
 | `vault-template/` | an empty, ready vault: folders, `AGENTS.md`, `CLAUDE.md`, index, log, page templates, a vault-doctor skill |
 | `vault-template/tools/vault_doctor.py` | a read-only health check: broken links, empty files, changed raw files, future dates, privacy fields |
+| `vault-template/tools/recent_sessions.py` | a read-only list of the last Claude Code and Codex (ChatGPT) sessions in the vault, so one agent can continue where the other stopped |
 | `docs/` | a 16-part guide from "download Obsidian" to "restore a backup" and "make it yours" |
 | `examples/filled-vault/` | an invented, filled-in vault: decisions, a Drive folder map, one channel import with its check report, a lesson, a rule and a private note. The doctor reports 0 findings on it |
 | `scripts/list_export_titles.py` | lists the conversations in a Claude or ChatGPT export, titles only |
@@ -80,6 +82,7 @@ It grew out of a real vault built over several weeks, and the guide keeps the mi
 - **A quality chain, not trust.** Cheap models analyse, a different tool checks, a strong model writes a short check report, you approve, and only then is anything written. The producer never approves its own work.
 - **A doctor that reads raw as evidence.** `raw/` is never edited; a snapshot lets the doctor flag any raw file that was deleted or changed (by size for every file, by content hash for files up to 50 MB).
 - **Labels on every claim.** `[MEASURED]`, `[SOURCED]`, `[OWNER]`, `[UNVERIFIED]`: a reader can tell a computed number from a remembered one. The labels are a convention the agent follows; the doctor only counts `[UNVERIFIED]`.
+- **Two agents, one vault.** Claude Code and ChatGPT's Codex follow the same `AGENTS.md`, and each session starts with a list of what the other one did last, also when nobody saved a handoff.
 - **A restore test, not just a backup.** The kit ships the script that unzips the newest backup and runs the doctor on the copy.
 - **An archive you can use without the agent.** The vault is plain files in folders, with an index and a graph. When you need something, you can find it yourself in a few seconds (Obsidian's search, `wiki/INDEX.md`, the graph) instead of asking an AI and waiting for an answer that may be wrong.
 - **Honest limits.** The doctor checks structure, not truth; the guide says so.
@@ -113,7 +116,7 @@ flowchart LR
 
 | # | Page | What it covers |
 |---|---|---|
-| 01 | [Setup from zero](docs/01-setup-from-zero.md) | Obsidian, Python, Claude Code, your first vault, first run |
+| 01 | [Setup from zero](docs/01-setup-from-zero.md) | Obsidian, Python, Claude Code, your first vault, first run, and connecting ChatGPT to the same vault |
 | 02 | [Vault structure](docs/02-vault-structure.md) | folders, raw versus wiki, naming, frontmatter, links |
 | 03 | [Scope rule](docs/03-scope-rule.md) | what comes in, what stays out, decision pages |
 | 04 | [Claude history](docs/04-claude-history.md) | export, list, decide, import |
@@ -138,6 +141,7 @@ flowchart LR
 | [Obsidian](https://obsidian.md/download) | reading and editing the vault | free download from the official site |
 | [Python](https://www.python.org/downloads/) 3.8+ (tested with 3.14) | the doctor and the scripts | standard library only, except `yt-dlp` and the NotebookLM tool; that tool needs Python 3.11 or newer |
 | [Claude Code](https://code.claude.com/docs/en/setup) | the agent | needs a paid Claude plan or a Console account |
+| [ChatGPT with Codex](https://learn.chatgpt.com/docs/codex/cli) | a second agent in the same vault | optional; desktop app or command line, see [step 7](docs/01-setup-from-zero.md#step-7-connect-chatgpt-to-the-same-vault-optional) |
 | [Git for Windows](https://git-scm.com/downloads/win) | only if you want `git clone` or your own GitHub copy | optional; "Download ZIP" works without it |
 | [`yt-dlp`](https://github.com/yt-dlp/yt-dlp) | YouTube listing (chapter 08) | `pip install yt-dlp` |
 | [NotebookLM](https://notebook.google.com) and its command-line tool [`notebooklm-mcp-cli`](https://pypi.org/project/notebooklm-mcp-cli/) | transcripts and summaries (chapters 08, 09) | optional; `pip install notebooklm-mcp-cli`, then `nlm login` (you sign in yourself). It uses undocumented Google interfaces: personal use, at your own risk |
@@ -170,7 +174,9 @@ Tested on Windows 11 with PowerShell 5.1 and Python 3.14:
 - the doctor on a clean vault (0 findings) and on a vault with deliberately injected faults (broken link, empty file, deleted and changed raw file, future date, BOM, stray root file, missing privacy field, missing frontmatter, missing decision fields): all detected;
 - `backup-vault.ps1` and `test-restore.ps1` (backup, restore, doctor on the restored copy, error log on a missing source);
 - `list_export_titles.py` on synthetic Claude and ChatGPT export files;
-- `youtube_list.py` on a public channel (tested by the author on a public channel with network access; the offline parts were re-run independently): listing, the resume file not being overwritten, `--mark` with a valid and an invalid status, and the incomplete list.
+- `youtube_list.py` on a public channel (tested by the author on a public channel with network access; the offline parts were re-run independently): listing, the resume file not being overwritten, `--mark` with a valid and an invalid status, and the incomplete list;
+- Codex CLI 0.172.0 started in a copy of `vault-template/`: `codex debug prompt-input` shows that it loads `AGENTS.md` by itself and does not load `CLAUDE.md`;
+- `recent_sessions.py` with `tests/test_recent_sessions.py` (19 checks on invented session files) and on real Claude Code and Codex session files.
 
 Known limit: newer ChatGPT exports may split chats into several `conversations-*.json` files; `list_export_titles.py` only reads `conversations.json`.
 
@@ -189,7 +195,7 @@ The core rules (approval gate, raw is never edited, producer is not checker, sco
 - The raw / wiki / agent pattern and the ingest / lint / index / log workflow idea come from Andrej Karpathy's [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) (a public gist, April 2026). This kit contains none of its text, only the idea, explained in my own words. It is not written, reviewed or endorsed by Andrej Karpathy.
 - Install commands come from the official Claude Code setup page.
 - Written by the kit's author from a real working vault.
-- All product names (Obsidian, Claude, ChatGPT, Gemini, Google Drive, YouTube, NotebookLM and others) are trademarks of their respective owners. This kit is an independent, non-commercial project. It is not affiliated with, sponsored by or endorsed by Obsidian or Anthropic.
+- All product names (Obsidian, Claude, ChatGPT, Gemini, Google Drive, YouTube, NotebookLM and others) are trademarks of their respective owners. This kit is an independent, non-commercial project. It is not affiliated with, sponsored by or endorsed by Obsidian, Anthropic or OpenAI.
 
 ## License
 

@@ -9,6 +9,7 @@ Goal: a working vault, opened in Obsidian, with an AI agent that has read the ru
 | Obsidian | reads and edits the vault (plain markdown files) | check the Obsidian pricing page for current terms | download and install |
 | Claude Code | the agent that maintains the wiki | needs a paid Claude plan or a Console account (the free plan does not include it) | sign-up, sign-in, payment |
 | Python 3.8+ | runs the check scripts | free | install |
+| ChatGPT (Codex) | optional second agent in the same vault (step 7) | see the plan table in step 7 | sign-up, sign-in, payment |
 | Git for Windows | optional, lets Claude Code use a Bash shell | free | install |
 
 Accounts, passwords, payment and sign-in codes are always yours. Never paste a password or an API key into the vault or into a chat with an agent.
@@ -65,7 +66,7 @@ run the vault doctor with --snapshot and then without, show me the result, and a
 needed to fill section 0 (who I am, my language, what this vault is for).
 Do not write anything outside AGENTS.md section 0 until I approve.
 ```
-Claude Code asks your permission before it runs a command. For the doctor commands in this guide choose Yes, and read what it is about to run.
+Claude Code asks your permission before it runs a command. For the doctor and session list commands in this guide choose Yes, and read what it is about to run.
 3. Answer its questions. It should write section 0 of `AGENTS.md` and add one line to `wiki/log.md`.
 
 ## Step 6. Check that it works
@@ -74,12 +75,90 @@ python -I -X utf8 tools/vault_doctor.py
 ```
 Expected: `VAULT DOCTOR: ERROR 0 | WARNING 0 | INFO 0`. Open `outputs/vault-doctor/vault-doctor-report.md` to see the table.
 
-If you get this, the base is done. Next: [02. Vault structure](02-vault-structure.md), then import your sources one by one (04 to 09).
+If you get this, the base is done and Claude Code is connected. To let ChatGPT work in the same vault, do step 7. If you do not need that, go on to [02. Vault structure](02-vault-structure.md), then import your sources one by one (04 to 09).
+
+## Step 7. Connect ChatGPT to the same vault (optional)
+You do not build a second vault. ChatGPT opens the folder you already have and follows the same `AGENTS.md`. This guide uses **Codex**, the part of ChatGPT that loads `AGENTS.md` from your folder by itself. You sign in with your ChatGPT account.
+
+A chat or a project on the chatgpt.com website cannot open a folder on your PC. Use one of these two instead:
+
+| Way | Choose it if | Plan |
+|---|---|---|
+| A. ChatGPT desktop app | you prefer windows and buttons | the pricing page lists Codex in the desktop app for the Free and Go plans too, "subject to rollout" |
+| B. Codex CLI | you already use Claude Code in PowerShell | listed from the Plus plan up |
+
+Plans and limits change, so check the [Codex pricing page](https://learn.chatgpt.com/docs/pricing) first. The steps below follow OpenAI's own pages as they were on 25 Dec 2026.
+
+**Privacy first.** The notes it reads are sent to OpenAI, just as the notes Claude Code reads are sent to Anthropic. The session list in this step also shows each agent parts of your chats with the other one. `privacy: private` is a convention, not a lock ([chapter 10](10-privacy.md)). If a note must not reach a second company, keep it outside the vault.
+
+### A. With the ChatGPT desktop app
+1. Install the [ChatGPT desktop app for Windows](https://learn.chatgpt.com/docs/windows/windows-app), or run this in PowerShell:
+```powershell
+winget install --id 9PLM9XGG6VKS -s msstore
+```
+2. Open the app and sign in with your ChatGPT account.
+3. Select **Codex** in the product selector.
+4. Click **Add new project** (or press Ctrl+O) and choose your vault folder, the one that contains `AGENTS.md`.
+5. Start a new chat in that project. Open the permissions control below the message box and choose **Ask for approval**. The app starts with **Approve for me**, where a second AI reviews the requests instead of you.
+6. Paste the test message below.
+
+### B. With the Codex CLI
+1. Install it from PowerShell (official page: https://learn.chatgpt.com/docs/codex/cli):
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1 | iex"
+```
+2. Close PowerShell, open a new window and go to your vault folder. Start Codex in read-only mode, so it cannot change your notes by itself. If it asks for permission to change something, choose No for now:
+```powershell
+cd "C:\Users\YOU\Documents\MyVault"
+codex --sandbox read-only --ask-for-approval on-request
+```
+3. The first time, choose **Sign in with ChatGPT** and finish in the browser. If it asks whether you trust the folder, check that the path is your vault before you say yes.
+4. Paste the test message below.
+
+### If Windows asks about the sandbox
+Windows may ask you to set up the Codex sandbox, sometimes with an administrator prompt. The sandbox limits what Codex can change on your PC. Check that the request comes from Codex or ChatGPT, then approve it.
+
+### The test message
+```text
+Read AGENTS.md, wiki/INDEX.md and the last 20 lines of wiki/log.md,
+and run the session list from section 11 of AGENTS.md. Then tell me:
+who I am according to section 0, what the last log line says,
+what Claude Code did last in this vault,
+and what you must ask me before you write anything. Do not change any file.
+```
+Codex may say that it cannot find or start Python. Its sandbox can block a Python that is installed only for your Windows user. When it asks to run `tools/recent_sessions.py` outside the sandbox, read the command and choose Yes: the script only reads. If it does not ask, tell it: `Ask me for permission and run it outside the sandbox.`
+
+ChatGPT is connected when the answer matches your own `AGENTS.md` and `wiki/log.md`. If it does not know who you are, check that section 0 of `AGENTS.md` is filled in and that you opened the right folder.
+
+### Before you let it write
+- **Permissions.** In the CLI you started read-only; to let it write, type `/permissions` and choose the mode that can edit the workspace (called `Auto` in OpenAI's docs). In the app it can already edit files in the project folder, also with **Ask for approval**: that setting is about actions that need extra permission, such as files outside the folder or internet access. So in both, what makes it ask before it edits a note is the rule in `AGENTS.md`, not a lock. Set up the [backup](12-backup.md) first, and do not choose **Full access**.
+
+### Using Claude and ChatGPT together
+- **One rules file.** Claude Code gets to `AGENTS.md` through `CLAUDE.md`; Codex loads `AGENTS.md` by itself. Change a rule only in `AGENTS.md` and both follow it. Do not make a separate rules file for ChatGPT. If ChatGPT offers to import your Claude Code setup, skip it: this vault does not need it.
+- **One at a time.** Do not let both write in the vault at the same moment. Finish with one, check that it added its line to `wiki/log.md`, then open the other.
+- **Each one sees what the other did last.** At the start of a session both run `tools/recent_sessions.py`. It lists the last Claude Code and Codex sessions in this vault, so you can spot work you forgot to save. You can run it yourself too:
+```powershell
+python -I -X utf8 tools/recent_sessions.py --long
+```
+- **To hand a job over,** open the other agent and say: `Run the session list with --long and continue the work Claude did last.` (Or `Codex did last`, the other way round.)
+- **What the list cannot see:** chats on claude.ai, on chatgpt.com, on your phone or on another PC. Codex also compresses older sessions, and those are not listed. Anything important from there has to become a note.
+- **Private topics.** The short list shows chat titles or first requests, `--long` also shows parts of the chat, and the agent that runs it reads them. Sessions that contain words such as "password", "salary" or "medical" are listed without their text. Add your own words, one per line, in `tools/private_words.txt`. It is a help, not a lock.
+- **A good split:** one writes, the other checks ([chapter 14](14-quality-chain.md)).
+
+**Already have a vault from this kit?** Copy `vault-template/tools/recent_sessions.py` into your vault's `tools` folder, and section 11 of `vault-template/AGENTS.md` into your own `AGENTS.md`. In the first lines of both `AGENTS.md` and `CLAUDE.md`, add that the agent runs the session list at the start.
+
+Your old ChatGPT conversations do not come in with this step. To import them, see [05. ChatGPT history](05-chatgpt-history.md).
+
+Next: [02. Vault structure](02-vault-structure.md), then import your sources one by one (04 to 09).
 
 ## Troubleshooting
 | Problem | Fix |
 |---|---|
 | `claude` is not recognized | close and reopen PowerShell; if still missing see the "Fix your PATH" page in the Claude Code docs |
+| `codex` is not recognized | close and reopen PowerShell; if still missing, run the install command in step 7 again |
+| ChatGPT does not know the vault rules | it was opened in the wrong folder; open the folder that contains `AGENTS.md` and start a new chat |
+| Codex cannot find or start Python | its sandbox blocks it; allow that one command outside the sandbox (see "The test message" in step 7), or run it yourself in PowerShell and paste the result |
+| Codex says it cannot write | it is in read-only mode; see "Before you let it write" in step 7 |
 | `irm` is not recognized | you are in CMD, not PowerShell |
 | `python` opens the Microsoft Store | reinstall Python with "Add to PATH" ticked, or disable the app execution alias |
 | Obsidian shows no files | you opened the parent folder; open the folder that contains `AGENTS.md` |

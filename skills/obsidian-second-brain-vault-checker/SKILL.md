@@ -12,7 +12,7 @@ An agent that writes many notes leaves the same kinds of damage behind: links to
 | Tool | Check | If it is missing |
 |---|---|---|
 | Python 3 | `python --version` | Install Python 3 |
-| The linter itself | `python -B -X utf8 ~/.claude/skills/obsidian-second-brain-vault-checker/scripts/selftest.py` ends with `SELFTEST OK 53/53` | Do not trust the results until it does |
+| The linter itself | `python -B -X utf8 ~/.claude/skills/obsidian-second-brain-vault-checker/scripts/selftest.py` ends with `SELFTEST OK 58/58` | Do not trust the results until it does |
 | The deep clean | The same command with `test_deep.py` ends with `OK` | Do not run a deep clean until it does |
 | The vault folder | It is the folder that holds `.obsidian/` | Ask the user for the path |
 | Settings that match the vault | Index, log, raw and wiki paths exist, or `VAULT/.vaultlint.json` names them | Copy `examples/vaultlint.json` into the vault as `.vaultlint.json` after the user agrees |

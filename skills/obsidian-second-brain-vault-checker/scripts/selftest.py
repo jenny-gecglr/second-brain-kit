@@ -156,6 +156,26 @@ with tempfile.TemporaryDirectory() as root:
     case("unknown rule exits 2", run(["check", root, "--only", "nope"])[0] == 2)
     case("missing folder exits 2", run(["check", os.path.join(root, "nope")])[0] == 2)
 
+# an index that was split into parts
+with tempfile.TemporaryDirectory() as root:
+    clean_vault(root)
+    part = "---\ntype: %s\n---\n# Part\n\n- [[%s]]\n"
+    write(root, "wiki/index.md", "# Index\n\n- [[First part]]\n")
+    write(root, "wiki/First part.md", part % ("index", "Alpha") + "- [[Second part]]\n")
+    write(root, "wiki/Second part.md", part % ('"index"', "Beta") + "- [[First part]]\n")
+    got = findings(root)
+    case("split index: pages listed in a part count as listed", "not-in-index" not in got)
+    case("split index: a short part is not near-empty", "near-empty" not in got)
+    write(root, "wiki/Gamma.md", GOOD_PAGE % ("Gamma", "Beta"))
+    case("split index: a page in no part is reported", findings(root).get("not-in-index") == ["`wiki/Gamma.md`"])
+    write(root, "wiki/Second part.md", part % ("page", "Beta"))
+    case("split index: a page of another type is not a part",
+         "`wiki/Beta.md`" in findings(root).get("not-in-index", []))
+    write(root, "wiki/index.md", "# Index\n\n- [[Beta]]\n- [[Gamma]]\n")
+    got = findings(root).get("not-in-index", [])
+    case("split index: a part the index does not link to is reported and does not count",
+         "`wiki/First part.md`" in got and "`wiki/Alpha.md`" in got)
+
 # snapshot must not silently accept a changed source
 with tempfile.TemporaryDirectory() as root:
     clean_vault(root)

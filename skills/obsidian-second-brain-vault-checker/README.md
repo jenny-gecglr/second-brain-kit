@@ -254,7 +254,7 @@ python -B -I -X utf8 scripts/selftest.py
 python -B -I -X utf8 scripts/test_deep.py
 ```
 
-The first covers the daily check and ends with `SELFTEST OK 53/53`. The second covers `deep`, `--also` and `kept`, reports `Ran 10 tests` and ends with `OK`. Both build their own small vaults in a temporary folder.
+The first covers the daily check and ends with `SELFTEST OK 58/58`. The second covers `deep`, `--also` and `kept`, reports `Ran 10 tests` and ends with `OK`. Both build their own small vaults in a temporary folder.
 
 ## FAQ
 
@@ -266,6 +266,9 @@ The tool does not say. It counts characters, which are not tokens, and it cannot
 
 **My log, index or folders have other names.**
 Put them in `.vaultlint.json`.
+
+**My index is split into several pages.**
+Give each part `type: index` in its frontmatter and link it from the index. Pages listed in a part then count as listed.
 
 **Why is a tag like `#ff8800` or `#m3` reported?**
 It shows up as a node in the graph and is almost always a colour or a code number that was meant as text. Put it in backticks.
@@ -292,14 +295,11 @@ No. A log or an instructions file without links is normal. Info lines are there 
 - `kept` checks that a line exists somewhere in the new files. It does not check order, context or how often the line appeared. A backup kept inside a `--new` folder is left out of the new side, so it cannot prove itself.
 - Reports contain file names and the `--also` paths as you typed them. Read a report before you share it.
 
-## What's new in v1.1.0
+## What's new in v1.1.1
 
-- `deep`: the daily check plus four review rules and a size summary of the instruction files.
-- `--also FILE`: include instruction and memory files from outside the vault.
-- `kept`: after a split, list every old line that is in none of the new files.
-- Three new settings: `context_files`, `context_chars` and `repeat_chars`.
-- `--report` no longer overwrites an existing file.
-- The rules of `check` are unchanged.
+- An index that is split into parts is understood: a page listed in a part counts as listed. A part is a page with `type: index` in its frontmatter that the index links to, directly or through another part.
+- A short index part is no longer reported by `near-empty`.
+- Five new test cases for split indexes. The other rules are unchanged.
 
 Earlier versions: see the GitHub Releases page.
 

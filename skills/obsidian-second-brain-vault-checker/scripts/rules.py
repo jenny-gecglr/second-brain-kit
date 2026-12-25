@@ -203,6 +203,19 @@ def mojibake(vault):
     return out
 
 
+def index_pages(vault):
+    """The index page, plus the pages with `type: index` that it links to, directly or through another part."""
+    found, queue = set(), [vault.config["index"]]
+    while queue:
+        page = queue.pop()
+        if page in found or page not in vault.text:
+            continue
+        found.add(page)
+        queue += [n for n in vault.links_out[page]
+                  if re.search(r"(?m)^type[:]\s*[\"']?index[\"']?\s*(#.*)?$", vault.front.get(n, ""))]
+    return found
+
+
 def wiki_pages(vault):
     special = {vault.config["index"], vault.config["log"]}
     return [n for n in vault.content_notes()
@@ -235,12 +248,12 @@ def missing_field(vault):
     return out
 
 
-@rule("not-in-index", "info", "Wiki page is not linked from the index page")
+@rule("not-in-index", "info", "Wiki page is not linked from the index page or its parts")
 def not_in_index(vault):
     index = vault.config["index"]
     if index not in vault.text:
         return skip("not-in-index", "no index page at %s" % index)
-    listed = vault.links_out[index]
+    listed = set().union(*(vault.links_out[page] for page in index_pages(vault)))
     return ["`%s`" % n for n in wiki_pages(vault) if n not in listed]
 
 
@@ -270,10 +283,11 @@ def code_node(vault):
 @rule("near-empty", "warn", "Note with no real content")
 def near_empty(vault):
     limit = vault.config["short_note_chars"]
+    short_ok = index_pages(vault) | {vault.config["index"], vault.config["log"]}
     out = []
     for note in vault.content_notes():
-        if not vault.text[note] or note in (vault.config["index"], vault.config["log"]):
-            continue      # empty files are reported by empty-file; index and log may be short
+        if not vault.text[note] or note in short_ok:
+            continue      # empty files are reported by empty-file; index pages and log may be short
         body = vault.body[note]
         text = re.sub(r"\s+", " ", re.sub(r"(?m)^#+\s.*$", "", body)).strip()
         if not body.strip():

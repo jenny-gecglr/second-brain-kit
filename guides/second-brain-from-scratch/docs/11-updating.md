@@ -35,7 +35,7 @@ Split wiki/INDEX.md by subject. Make one page per part in wiki/, for example "So
 "Decisions index", with type: index in the frontmatter. INDEX.md keeps one line per part: its link and
 when to open it. Copy INDEX.md to outputs/ first, lose no line, and show me the plan before you write.
 ```
-From then on a new page is added to its part, not to `INDEX.md`. The doctor and the link check know pages with `type: index`: what they list counts as listed, and, as with `INDEX.md`, a link there does not replace a hub. (The optional vault checker reads only `INDEX.md`, so it lists pages of the other parts as not in the index. That is only information.)
+From then on a new page is added to its part, not to `INDEX.md`. The doctor and the link check know pages with `type: index`: what they list counts as listed, and, as with `INDEX.md`, a link there does not replace a hub. The optional vault checker knows them too, from checker version 1.1.1: its README then says "What's new in v1.1.1". That is not the version number of the kit.
 
 ## Finished projects and old notes
 Do not delete them, and do not move them to another folder: links that name the folder would break. Say `<project> is finished, archive it`. The agent then sets `status: archived` in the frontmatter of the hub page and moves its lines in the index under a heading `Archive`. Search and the graph still find the pages, and the index you read every day stays short. A rule or decision that no longer holds is a different case: see "When a rule changes" above.

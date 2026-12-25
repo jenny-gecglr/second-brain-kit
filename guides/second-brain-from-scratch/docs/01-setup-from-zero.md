@@ -48,18 +48,24 @@ Sign in by running `claude` once and following the browser prompt. If you prefer
 Optional: install Git for Windows from https://git-scm.com/downloads/win.
 
 ## Step 4. Create your vault from the template
-0. Download this repo: on the repo page click the green **Code** button, then **Download ZIP**, then right-click the zip and **Extract All**.
-1. Copy the folder `vault-template` from the extracted repo to a place you choose, for example `C:\Users\YOU\Documents\MyVault`, and rename the copy to the name you like. Also copy this repo's `scripts` folder **into** that vault (so you have `MyVault\scripts\`). The commands in the guide are written to be run from the vault root and use `scripts\...` paths.
-2. Open Obsidian, choose **Open folder as vault**, and select that folder.
-3. You will see `AGENTS.md`, `CLAUDE.md`, `wiki/`, `raw/` and so on. If Obsidian asks about "Trust author and enable plugins", you can skip it: this vault needs no community plugins.
+1. Download the kit: on its GitHub page click the green **Code** button, then **Download ZIP**, then right-click the zip and **Extract All**.
+2. Open the extracted folder and find the folder `vault-template`. (In the `second-brain-kit` download it is inside `guides`, then `second-brain-from-scratch`.)
+3. Copy `vault-template` to a place you choose, for example your **Documents** folder, and rename the copy to the name you like, for example `MyVault`. That copy is your vault. Nothing else has to be copied: the tools and scripts are already in it.
+4. Open Obsidian, choose **Open folder as vault**, and select that folder.
+5. You will see `AGENTS.md`, `CLAUDE.md`, `wiki/`, `raw/` and so on. If Obsidian asks about "Trust author and enable plugins", you can skip it: this vault needs no community plugins.
 
 ## Step 5. First run with the agent
-1. In PowerShell go to your vault folder:
+1. Open PowerShell **in your vault folder**. You do not have to type the path:
+   - Open the vault folder in File Explorer, so that you see `AGENTS.md` in it.
+   - Click once on an empty part of the address bar at the top, type `powershell` and press Enter.
+   - A window opens. The last line starts with `PS`, followed by the path of your vault.
+
+   Every command in this guide that starts with `python` or `powershell` is typed in a window opened this way.
+2. Type this and press Enter:
 ```powershell
-cd "C:\Users\YOU\Documents\MyVault"
 claude
 ```
-2. Paste this first message:
+3. Paste this first message:
 ```text
 Read AGENTS.md, wiki/INDEX.md and the end of wiki/log.md. Then do the "First run" section of AGENTS.md:
 run the vault doctor with --snapshot and then without, show me the result, and ask me the questions
@@ -67,13 +73,16 @@ needed to fill section 0 (who I am, my language, what this vault is for).
 Until I approve, write nothing except AGENTS.md section 0, the doctor's own files and one log line.
 ```
 Claude Code asks your permission before it runs a command. For the doctor and session list commands in this guide choose Yes, and read what it is about to run.
-3. Answer its questions. It should write section 0 of `AGENTS.md` and add one line to `wiki/log.md`.
+4. Answer its questions. It should write section 0 of `AGENTS.md` and add one line to `wiki/log.md`.
 
 ## Step 6. Check that it works
+Type `/exit` to leave Claude Code, or open a second window as in step 5, and run:
 ```powershell
 python -I -X utf8 tools/vault_doctor.py
 ```
 Expected: `VAULT DOCTOR: ERROR 0 | WARNING 0 | INFO 0`. Open `outputs/vault-doctor/vault-doctor-report.md` to see the table.
+
+You can copy the part `-I -X utf8` without thinking about it. `-X utf8` makes Python read letters such as `é` correctly, and `-I` keeps it from loading other Python files by accident.
 
 If you get this, the base is done and Claude Code is connected. To let ChatGPT work in the same vault, do step 7. If you do not need that, go on to [02. Vault structure](02-vault-structure.md), then import your sources one by one (04 to 09).
 
@@ -107,9 +116,8 @@ winget install --id 9PLM9XGG6VKS -s msstore
 ```powershell
 powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1 | iex"
 ```
-2. Close PowerShell, open a new window and go to your vault folder. Start Codex in read-only mode, so it cannot change your notes by itself. If it asks for permission to change something, choose No for now:
+2. Close PowerShell and open a new window in your vault folder, as in step 5. Start Codex in read-only mode, so it cannot change your notes by itself. If it asks for permission to change something, choose No for now:
 ```powershell
-cd "C:\Users\YOU\Documents\MyVault"
 codex --sandbox read-only --ask-for-approval on-request
 ```
 3. The first time, choose **Sign in with ChatGPT** and finish in the browser. If it asks whether you trust the folder, check that the path is your vault before you say yes.
@@ -142,7 +150,7 @@ python -I -X utf8 tools/recent_sessions.py --long
 ```
 - **To hand a job over,** open the other agent and say: `Run the session list with --long and continue the work Claude did last.` (Or `Codex did last`, the other way round.)
 - **What the list cannot see:** chats on claude.ai, on chatgpt.com, on your phone or on another PC. Codex also compresses older sessions, and those are not listed. Anything important from there has to become a note.
-- **Private topics.** The short list shows chat titles or first requests, `--long` also shows parts of the chat, and the agent that runs it reads them. Sessions that contain words such as "password", "salary" or "medical" are listed without their text. Add your own words, one per line, in `tools/private_words.txt`. It is a help, not a lock.
+- **Private topics.** The short list shows chat titles or first requests, `--long` also shows parts of the chat, and the agent that runs it reads them. Sessions that contain words such as "password", "salary" or "medical" are listed without their text. Add your own words, one per line, in `tools/private_words.txt`; the file is in your vault and explains itself. It is a help, not a lock.
 - **A good split:** one writes, the other checks ([chapter 14](14-quality-chain.md)).
 
 **Already have a vault from this kit?** Copy `vault-template/tools/recent_sessions.py` into your vault's `tools` folder, and section 11 of `vault-template/AGENTS.md` into your own `AGENTS.md`. In the first lines of both `AGENTS.md` and `CLAUDE.md`, add that the agent runs the session list at the start.
@@ -166,7 +174,8 @@ For what to say every day, see [17. Daily use](17-daily-use.md).
 | `irm` is not recognized | you are in CMD, not PowerShell |
 | `python` opens the Microsoft Store | reinstall Python with "Add to PATH" ticked, or disable the app execution alias |
 | Obsidian shows no files | you opened the parent folder; open the folder that contains `AGENTS.md` |
-| Doctor prints mojibake or crashes on accents | always run with `-I -X utf8` exactly as shown |
+| The doctor prints broken letters (`Ã©` instead of `é`) or crashes on accents | always run it with `-I -X utf8` exactly as shown |
+| `can't open file ... tools/vault_doctor.py` | PowerShell is not in your vault folder; open it from the vault folder as in step 5 |
 
 ## Notes on other systems
-Everything in the vault itself (markdown, Python scripts) is system independent. Only the install commands and the backup script (`scripts/backup-vault.ps1`) are Windows specific. On Mac or Linux use the install commands on the official Claude Code page and a cron job or launchd for backups.
+Everything in the vault itself (markdown, Python scripts) is system independent. Only the install commands and the backup scripts (`scripts/*.ps1`) are Windows specific. On Mac or Linux use the install commands on the official Claude Code page and a cron job or launchd for backups.

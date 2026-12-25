@@ -10,7 +10,7 @@ Most second brains stall in one of two places: there is no clear first step, or 
 
 **Needs:** Python 3 for every script. The guide adds Obsidian and Claude Code (ChatGPT can be connected to the same vault as an option), and its install and backup steps are written for Windows 10 or 11. The YouTube skill needs `yt-dlp` and the NotebookLM CLI (`nlm`) signed in to your own Google account. A free TMDB API key only to run the watch journal on your own history.
 
-**Tested with:** Python 3.12 on Ubuntu (GitHub Actions runs the self-tests of the three script skills and of the guide's session list, link check and chat export list on every push) and on Windows 11.
+**Tested with:** Python 3.12 on Ubuntu and on Windows 11. On every push GitHub Actions runs the self-tests of the three script skills and of the guide's tools, and on a Windows machine the guide's backup and restore test.
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg) ![Guide: 1](https://img.shields.io/badge/guide-1-1F3026.svg) ![Claude Code skills: 4](https://img.shields.io/badge/Claude%20Code-4%20skills-582377.svg) ![Self-test](https://github.com/jenny-gecglr/second-brain-kit/actions/workflows/selftest.yml/badge.svg)
 
@@ -30,7 +30,7 @@ Steps 1 to 4 are the route. Step 5 is not needed for it; add it only if you want
 
 ## Try it, one command
 
-The read-only vault doctor from step 1, on the guide's invented, filled-in example vault:
+The vault doctor from step 1, on the guide's invented, filled-in example vault:
 
 ```bash
 git clone https://github.com/jenny-gecglr/second-brain-kit
@@ -164,7 +164,7 @@ Every part of the kit is also published as its own repository. The code is the s
 - The checks judge form, not truth: they cannot know whether a note is right.
 - The YouTube skill depends on NotebookLM and its CLI being available and signed in.
 - The guide's install commands and backup scripts are for Windows; the vault files and the Python scripts are not tied to one system.
-- Inside the guide's chapters, "this repo" means the folder `guides/second-brain-from-scratch`.
+- Inside the guide, paths such as `docs/` and `vault-template/` start in the folder `guides/second-brain-from-scratch`.
 
 ## License
 

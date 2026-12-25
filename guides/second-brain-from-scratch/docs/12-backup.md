@@ -9,10 +9,10 @@ Your vault is plain files, so backup is easy. The part people skip is proving th
 | Disk failure or lost PC | | the zip is stored in a cloud-synced folder, not only on the disk |
 | Silent damage | a file turns empty or changes unnoticed | the doctor (empty files, and raw files that changed since your last `--snapshot`) |
 
-Run the commands below from the **vault root**, after copying the `scripts` folder into the vault (see [01](01-setup-from-zero.md), step 4). Keep the quotes: they make folder names with spaces work.
+Run the commands below in a PowerShell window opened in your vault folder ([01](01-setup-from-zero.md), step 5). Keep the double quotes: they make folder names with spaces or an apostrophe work. Do not end a folder name with a backslash (`\`).
 
 ## Step 1. Pick a folder that leaves this PC
-A folder inside Google Drive for desktop, OneDrive or Dropbox. The script writes a normal zip there and the sync app uploads it. With Google Drive for desktop the folder is usually `G:\My Drive\VaultBackups`; look in File Explorer for the letter on your PC. Check that the sync app is running, and do not share that folder with anyone: the zip holds your whole vault.
+A folder inside Google Drive for desktop, OneDrive or Dropbox. The script writes a normal zip there and the sync app uploads it. With Google Drive for desktop the folder is usually `G:\My Drive\VaultBackups`; look in File Explorer for the letter on your PC. The name after the letter follows your language, for example `Meine Ablage` or `Mon Drive`: open the drive in File Explorer and use the name you see there. To avoid typing, open the folder, click on an empty part of the address bar and copy the path. Check that the sync app is running, and do not share that folder with anyone: the zip holds your whole vault.
 
 ## Step 2. Set up the daily backup (one command)
 ```powershell
@@ -24,15 +24,15 @@ You can also ask the agent: `Set up the daily backup to my Google Drive folder w
 
 ## Step 3. Test the restore (do this once, then monthly)
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\test-restore.ps1 -Source "C:\Users\YOU\Documents\MyVault" -Destination "G:\My Drive\VaultBackups"
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\test-restore.ps1 -Destination "G:\My Drive\VaultBackups"
 ```
 It unzips the newest archive to a temp folder, compares file counts with the live vault and runs the doctor on the copy, then deletes the copy. If counts differ a little (you edited since the backup) that is fine; large differences are not.
 
 ## Good to know
 - One zip per day: a second run on the same day replaces that day's zip. Only zips of this vault older than `-KeepDays` are deleted.
 - The zip is built in the temp folder first and only then moved, so a half-written zip never replaces a good one.
-- Each run writes one line to `%LOCALAPPDATA%\vault-backup.log`, success or error. Look at it now and then. If a run failed because a file was locked, close Obsidian and run step 2 again.
-- One backup by hand, without a schedule: `scripts\backup-vault.ps1` with `-Source` and `-Destination`.
+- Each run writes one line to `%LOCALAPPDATA%\vault-backup.log`, success or error. Look at it now and then. A file that is locked by another program is tried again a few times. If it stays locked, the rest is backed up to a zip with `_incomplete` in its name, and the log line names the file. A complete zip of that day is kept. Close the program and run step 2 again.
+- One backup by hand, without a schedule: run `scripts\backup-vault.ps1` in the same way, with `-Destination`.
 
 ## Restoring
 1. Close Obsidian.
@@ -41,5 +41,5 @@ It unzips the newest archive to a temp folder, compares file counts with the liv
 
 ## What the backup does not cover
 - Things stored outside the vault (your Drive originals, raw exports you kept elsewhere).
-- Tool settings and logins (agent configuration, sign-ins). Keep a short note of what you installed, in `wiki/tools/`, so a new PC can be rebuilt from this repo's setup guide.
+- Tool settings and logins (agent configuration, sign-ins). Keep a short note of what you installed, in `wiki/tools/`, so a new PC can be rebuilt from this setup guide.
 - Never change the backup script or its schedule without telling yourself why; write the reason in a decision page.

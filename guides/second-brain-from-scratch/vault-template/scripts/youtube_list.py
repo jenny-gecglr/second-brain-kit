@@ -9,7 +9,7 @@ Mark progress on one video (the agent or you call this after each step):
 
 Files written inside <out_dir>:
   videos.json       the fast listing (id, title, views, duration). Dates and descriptions are NOT in the fast
-                    listing; get them with a second pass (see docs/08).
+                    listing; get them with scripts/youtube_details.py.
   _processed.json   resume file {video_id: status}. Created if missing, never overwritten by a listing run.
   new_videos.txt    ids in videos.json that are not in _processed.json at all
   incomplete.txt    ids in _processed.json whose status is not "checked" or "unavailable" yet (continue these first)

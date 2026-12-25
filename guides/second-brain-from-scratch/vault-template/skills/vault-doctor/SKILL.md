@@ -1,6 +1,6 @@
 ---
 name: vault-doctor
-description: Health check for this Obsidian vault (broken links, empty files, changed raw files, future dates, privacy). Use after any bulk job, weekly, or when the owner says "lint", "doctor" or "check the vault". Read-only; fixes need approval.
+description: Health check for this Obsidian vault (broken links, empty files, changed raw files, future dates, privacy). Use after any bulk job, weekly, or when the owner says "lint", "doctor" or "check the vault". Changes no note, writes only its report; fixes need approval.
 ---
 
 # vault-doctor
@@ -16,7 +16,7 @@ description: Health check for this Obsidian vault (broken links, empty files, ch
 3. Tell the owner in plain words: how many ERROR, WARNING, INFO and the top 3 findings.
 4. Propose fixes and wait for approval. The doctor fixes nothing.
 5. After fixing, run it again and show that the error count dropped.
-6. Append one line to `wiki/log.md`: `- YYYY-MM-DD HH:MM | LINT | vault_doctor: ERROR x, WARNING y`
+6. Append one line to `wiki/log.md`: `- YYYY-MM-DD HH:MM | LINT | vault_doctor: ERROR x, WARNING y | by Claude`
 
 ## How to read findings
 | Finding | Meaning | Action |

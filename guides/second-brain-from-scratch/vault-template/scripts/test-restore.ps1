@@ -5,17 +5,21 @@
   A backup you have never restored is only a hope.
 
 .EXAMPLE
-  powershell -NoProfile -ExecutionPolicy Bypass -File test-restore.ps1 `
-    -Source "C:\path\to\MyVault" -Destination "D:\VaultBackups"
+  powershell -NoProfile -ExecutionPolicy Bypass -File scripts\test-restore.ps1 -Destination "G:\My Drive\VaultBackups"
 #>
 param(
-    [Parameter(Mandatory = $true)][string]$Source,
+    [string]$Source,          # without it: the vault this scripts folder is in
     [Parameter(Mandatory = $true)][string]$Destination
 )
 $ErrorActionPreference = 'Stop'
 
+if (-not $Source) { $Source = Split-Path -Parent $PSScriptRoot }
+$Source = (Resolve-Path -LiteralPath $Source).ProviderPath.TrimEnd('\')
+$Destination = $Destination.TrimEnd('"').TrimEnd('\')   # "...\" arrives here with a quote at the end
+if ($Destination -match '^[A-Za-z]:$') { $Destination += '\' }
 $name = Split-Path -Leaf $Source
-$zip = Get-ChildItem -LiteralPath $Destination -Filter ("{0}_????-??-??.zip" -f $name) |
+$mine = '^' + [regex]::Escape($name) + '_\d{4}-\d{2}-\d{2}(_incomplete)?\.zip$'
+$zip = Get-ChildItem -LiteralPath $Destination -File | Where-Object { $_.Name -match $mine } |
     Sort-Object LastWriteTime -Descending | Select-Object -First 1
 if (-not $zip) { throw "No archive found in $Destination" }
 

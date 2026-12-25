@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """vault_doctor.py: structural health check for the vault.
 
-READ-ONLY. It never edits, deletes or moves a note. It writes one report:
-  outputs/vault-doctor/vault-doctor-report.md   (overwritten on every run)
+It never edits, deletes or moves your notes or anything in raw/. The only files it writes are its own:
+  outputs/vault-doctor/vault-doctor-report.md   the report, overwritten on every run
+  tools/raw_manifest.json                       only with --snapshot
 
 Usage (from the vault root or anywhere):
   python -I -X utf8 tools/vault_doctor.py             # check and write the report
@@ -21,7 +22,7 @@ import os, re, sys, json, datetime, collections, hashlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 VAULT = os.path.dirname(HERE)
 SKIP_DIRS = {'.obsidian', '.git', 'node_modules', '__pycache__'}
-ROOT_ALLOWED = {'AGENTS.md', 'CLAUDE.md', 'GEMINI.md', 'Welcome.md', 'Notes and tasks.md', '.gitignore',
+ROOT_ALLOWED = {'AGENTS.md', 'CLAUDE.md', 'GEMINI.md', 'README.md', 'Welcome.md', 'Notes and tasks.md', '.gitignore',
                 '.vaultlint.json', '.vaultlint-raw.json'}
 INDEX_NAMES = ('wiki/INDEX.md', 'wiki/log.md')
 MANIFEST = os.path.join(HERE, 'raw_manifest.json')
@@ -49,6 +50,12 @@ def read(p):
         return b'', ''
 
 
+def is_index(t):
+    """A page with `type: index` in its frontmatter: wiki/INDEX.md, or a part of it that was split off."""
+    m = re.match(r'\ufeff?---\r?\n(.*?)\n---', t, flags=re.S)
+    return bool(m and re.search(r'(?m)^type:\s*["\']?index\b', m.group(1)))
+
+
 def strip_code(t):
     t = re.sub(r'```.*?```', '', t, flags=re.S)
     t = re.sub(r'~~~.*?~~~', '', t, flags=re.S)
@@ -67,8 +74,9 @@ def sha(p):
     return h.hexdigest()
 
 
-# Resume/state files written by scripts/youtube_list.py (not evidence, they change on every --mark).
-STATE_FILES = ('_processed.json', 'videos.json', 'new_videos.txt', 'incomplete.txt')
+# Working files of scripts/youtube_list.py and scripts/youtube_details.py (not evidence, they change on every run).
+STATE_FILES = ('_processed.json', 'videos.json', 'new_videos.txt', 'incomplete.txt',
+               'video_details.json', 'chosen_videos.txt', 'video_links.txt', 'video_chapters.txt')
 
 
 def raw_state():
@@ -97,7 +105,7 @@ def main():
     if '--snapshot' in sys.argv:
         snapshot()
         return 0
-    files = list(walk_files())
+    files = sorted(walk_files())
     md = [p for p in files if p.lower().endswith('.md')]
     # a link means the note, not a raw file with the same name
     md.sort(key=lambda p: not rel(p).startswith(('wiki/', 'conversations/')))
@@ -107,6 +115,19 @@ def main():
     for p in md:
         by_name[os.path.splitext(os.path.basename(p))[0].lower()].append(rel(p))
 
+    # Every ending of every path ("c", "b/c", "a/b/c"), so a link is looked up once instead of
+    # being compared with every file. The first file wins, as in the sorted lists above.
+    def endings(pairs):
+        table = {}
+        for key, value in pairs:
+            parts = key.split('/')
+            for i in range(1, len(parts)):
+                table.setdefault('/'.join(parts[i:]), value)
+        return table
+    md_end = endings((rel(p)[:-3].lower(), rel(p)) for p in md)
+    low_file = {rel(p).lower(): rel(p) for p in files}
+    file_end = endings((rel(p).lower(), rel(p)) for p in files)
+
     def resolve(t):
         t = t.split('|')[0].split('#')[0].strip().rstrip('\\').replace('\\', '/').strip()
         if not t or '...' in t or t.lower() in ('link', 'wikilink'):
@@ -115,22 +136,22 @@ def main():
         tl2 = tl[:-3] if tl.endswith('.md') else tl
         if tl2 in low_md:
             return low_md[tl2]
-        for k, v in low_md.items():
-            if k.endswith('/' + tl2):
-                return v
+        if tl2 in md_end:
+            return md_end[tl2]
         if tl2.split('/')[-1] in by_name:
             return by_name[tl2.split('/')[-1]][0]
-        for r in relset:
-            if r.lower() == tl or r.lower().endswith('/' + tl):
-                return r
-        return None
+        return low_file.get(tl) or file_end.get(tl)
 
     out = collections.defaultdict(list)
     inbound = collections.Counter()
     unverified = {}
+    index_pages = set(INDEX_NAMES)
+    index_links = collections.defaultdict(set)
     for p in md:
         b, t = read(p)
         rp = rel(p)
+        if rp.startswith('wiki/') and is_index(t):
+            index_pages.add(rp)
         if len(b) == 0 or rp.startswith('outputs/vault-doctor/'):
             continue
         body = strip_code(t)
@@ -138,11 +159,13 @@ def main():
             tg = resolve(m.group(1))
             if tg == 'IGNORE':
                 continue
+            if rp in index_pages and tg:
+                index_links[rp].add(tg)
             if tg is None:
                 out['broken_link'].append((rp, m.group(1).split('|')[0].rstrip('\\')))
             else:
                 # a line in the index does not connect a note to its topic
-                if tg != rp and rp not in INDEX_NAMES and rp.startswith(('wiki/', 'conversations/')):
+                if tg != rp and rp not in index_pages and rp.startswith(('wiki/', 'conversations/')):
                     inbound[tg] += 1
         if b.startswith(b'\xef\xbb\xbf'):
             out['bom'].append(rp)
@@ -177,13 +200,14 @@ def main():
             sz = os.path.getsize(p)
         except OSError:
             continue
-        if sz == 0 and not p.endswith('.gitkeep'):
+        if sz == 0 and not p.endswith('.gitkeep') and os.path.basename(p) not in STATE_FILES:
             out['empty_file'].append(rp)
         if '/' not in rp and rp not in ROOT_ALLOWED:
             out['root_stranger'].append(rp)
         if p.lower().endswith('.canvas'):
             try:
-                c = json.loads(open(p, encoding='utf-8').read())
+                with open(p, encoding='utf-8') as fh:
+                    c = json.load(fh)
                 folder = os.path.dirname(rp)
                 for nd in c.get('nodes', []):
                     if nd.get('type') == 'file':
@@ -192,19 +216,20 @@ def main():
                             out['canvas_target_missing'].append(rp + ' -> ' + f)
             except Exception as e:
                 out['canvas_target_missing'].append(rp + ' (unreadable: ' + str(e)[:40] + ')')
-    idx = next((p for p in md if rel(p) == 'wiki/INDEX.md'), None)
-    idx_targets = set()
-    if idx:
-        for m in re.finditer(r'\[\[([^\]]+)\]\]', strip_code(read(idx)[1])):
-            tg = resolve(m.group(1))
-            if tg and tg != 'IGNORE':
-                idx_targets.add(tg)
+    # INDEX.md, plus the index pages it links to (a long index may be split into parts)
+    idx_targets, todo, done = set(), ['wiki/INDEX.md'], set()
+    while todo:
+        page = todo.pop()
+        if page not in done:
+            done.add(page)
+            idx_targets |= index_links[page]
+            todo += [t for t in index_links[page] if t in index_pages]
     for p in md:
         rp = rel(p)
         if rp.startswith('wiki/') and rp not in INDEX_NAMES:
             if rp not in idx_targets:
                 out['not_in_index'].append(rp)
-        if rp.startswith(('wiki/', 'conversations/')) and rp not in INDEX_NAMES \
+        if rp.startswith(('wiki/', 'conversations/')) and rp not in index_pages \
                 and rp not in ('wiki/tools/vault-doctor.md', 'wiki/syntheses/my-second-brain.md'):  # kit pages
             if inbound[rp] == 0:
                 out['orphan'].append(rp)
@@ -239,7 +264,8 @@ def main():
         if len(l) > 1 and n not in ('index', 'log', 'skill', 'readme'):
             out['duplicate_name'].append(n + ': ' + ', '.join(l))
     if os.path.exists(MANIFEST):
-        old = json.load(open(MANIFEST, encoding='utf-8'))
+        with open(MANIFEST, encoding='utf-8') as fh:
+            old = json.load(fh)
         od = old.get('files', {})
         now = raw_state()
         for k, v in od.items():

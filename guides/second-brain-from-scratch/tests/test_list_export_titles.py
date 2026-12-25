@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Self-test for scripts/list_export_titles.py, on invented exports in a temporary folder."""
+"""Self-test for vault-template/scripts/list_export_titles.py, on invented exports in a temporary folder."""
 import json, pathlib, subprocess, sys, tempfile, zipfile
 
-TOOL = pathlib.Path(__file__).resolve().parent.parent / 'scripts' / 'list_export_titles.py'
+TOOL = pathlib.Path(__file__).resolve().parent.parent / 'vault-template' / 'scripts' / 'list_export_titles.py'
 fails = []
 
 

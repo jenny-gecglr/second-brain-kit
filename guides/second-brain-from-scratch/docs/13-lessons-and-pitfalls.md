@@ -13,7 +13,7 @@ Dates were written from a wrong clock, a day in the future, in many files. **Rul
 A canvas copied without its notes made empty (0 byte) nodes in the graph; clicking one created an empty note in the vault root. **Rule:** move a canvas together with its notes, or not at all. **Check:** the doctor reports canvas targets that do not exist, and empty files.
 
 ## 4. `#00FF41` became a tag
-A bare hex color in a note is read as a tag and makes an empty tag node. **Rule:** write colors in code format with backticks.
+A bare hex color in a note is read as a tag and makes an empty tag node. **Rule:** write colors in code format, between two backticks (the character `` ` ``).
 
 ## 5. Numbered page names made unreadable graphs
 Pages called `01-home`, `02-rules` show as `01-home` nodes. **Rule:** meaningful names, no numbers, no dates; the date lives in the frontmatter. Put the old name in `aliases:` when you rename.

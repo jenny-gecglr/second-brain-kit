@@ -18,7 +18,7 @@ channel or video link
 | Tool | Role | Install |
 |---|---|---|
 | [`yt-dlp`](https://github.com/yt-dlp/yt-dlp) | lists a channel, gets titles, views, durations, descriptions | `pip install yt-dlp` then `python -m yt_dlp --version` |
-| [NotebookLM](https://notebook.google.com) | reads transcripts, produces summaries and verbatim transcripts | a Google account; the `nlm` command-line tool ([`notebooklm-mcp-cli`](https://pypi.org/project/notebooklm-mcp-cli/), needs Python 3.11+) can drive it from the agent: `pip install notebooklm-mcp-cli`, then `nlm login` (you sign in to Google yourself). Its page says it uses undocumented Google interfaces, for personal use at your own risk. |
+| [NotebookLM](https://notebook.google.com) | reads transcripts, produces summaries and verbatim transcripts | a Google account; the `nlm` command-line tool ([`notebooklm-mcp-cli`](https://pypi.org/project/notebooklm-mcp-cli/), needs Python 3.11+) can drive it from the agent: `pip install notebooklm-mcp-cli`, then `nlm login --storage protected`, which keeps the sign-in in the Windows credential store (you sign in to Google yourself). If you use `uv`, `uv tool install notebooklm-mcp-cli` installs the same tool. Its page says it uses undocumented Google interfaces, for personal use at your own risk. |
 | a cheap model | sorting and filing only | whichever you have (a small Claude model, Gemini, etc.) |
 | a strong model | the final check and the list shown to you | your main agent |
 
@@ -33,7 +33,7 @@ nlm source content <source-id> -o <file>          save the verbatim transcript t
 ```powershell
 python -I -X utf8 scripts/youtube_list.py "https://www.youtube.com/@ChannelName" raw/transcripts/ChannelName
 ```
-This writes `videos.json` (id, title, views, duration), an empty `_processed.json` (the resume file), `new_videos.txt` and `incomplete.txt`. These four files change every time you run the script, so the vault doctor ignores them when it checks `raw/`. The fast listing has **no upload dates and no descriptions**; Step 2 and Step 3b get them with a second pass.
+This writes `videos.json` (id, title, views, duration), an empty `_processed.json` (the resume file), `new_videos.txt` and `incomplete.txt`. These four files change every time you run the script, so the vault doctor ignores them when it checks `raw/`. The fast listing has **no upload dates and no descriptions**; Step 2 and Step 3b get them with `scripts/youtube_details.py`.
 
 ## Step 2. Choose which videos
 | Channel size | Rule |
@@ -42,21 +42,27 @@ This writes `videos.json` (id, title, views, duration), an empty `_processed.jso
 | more than 80 | the 80 most viewed of the last 6 months, plus the 50 most viewed of all time, without duplicates, at most 130 in total; a second model checks "did a clearly important video get missed?" |
 | Shorts (list them separately with `--tab shorts` and their own out_dir, e.g. `python -I -X utf8 scripts/youtube_list.py "https://www.youtube.com/@ChannelName" raw/transcripts/ChannelName-shorts --tab shorts`) | compare their median views with the long videos; **you** decide include or exclude per channel |
 
-The "last 6 months" rule needs upload dates, which the fast listing does not have. Get them with a second pass for the candidates, one video at a time:
+This script applies the rule for you:
 ```powershell
-python -m yt_dlp --skip-download --no-warnings --print "%(id)s %(upload_date)s" "https://www.youtube.com/watch?v=VIDEO_ID"
+python -I -X utf8 scripts/youtube_details.py pick raw/transcripts/ChannelName
 ```
-(prints the id and the date as `YYYYMMDD`). Let a script loop over the ids, not the model.
+It writes `chosen_videos.txt`. For a big channel it first reads the upload dates, which the fast listing does not have, one video after another, so it can take a while. If it stops, wait and run it again: finished videos are not repeated. Private and members-only videos are named and left out.
 
-Show the list to the owner before going further.
+Open `chosen_videos.txt` and delete the lines you do not want. The agent shows you the list before going further.
 
 ## Step 3. Transcripts, verbatim
 Put all videos of one channel in **one** NotebookLM notebook named after the channel. For a single video that belongs to no channel you follow, look for a suitable existing notebook by topic first, open a new one only if none fits, and show the owner which video goes to which notebook. Save each transcript to `raw/transcripts/<channel>/` with `nlm source content -o`. **No model rewrites, translates or shortens a transcript.** If a video has no transcript, mark it `unavailable` in the resume file (`--mark ... unavailable`) and show it to the owner in the list. Never invent a summary for it.
 
 ## Step 3b. Description links and chapter titles (code, no model)
-For each chosen video fetch the description with a second pass (`--print "%(description)s"` in the same `yt_dlp` command as above) and let a script:
-- extract the links into one `links` file, with the video title next to each link. Relevant ones go into the summary; researching a link is a separate job that you approve first;
-- pull the chapter lines ("0:00 Intro", "2:14 Setup ...") into their own file. They are used to check that the summary's structure matches the video.
+```powershell
+python -I -X utf8 scripts/youtube_details.py links raw/transcripts/ChannelName
+```
+It reads the description of every video in `chosen_videos.txt` and writes two files:
+- `video_links.txt`: the links, under the title of their video. Relevant ones go into the summary; researching a link is a separate job that you approve first;
+- `video_chapters.txt`: the chapter lines ("0:00 Intro", "2:14 Setup ..."). They are used to check that the summary's structure matches the video.
+
+The vault doctor ignores the files of this script in `raw/`, like those of step 1.
+
 Optionally collect the most liked comments (they sometimes correct the video). Try this on one video first, and label what you get `[UNVERIFIED]`.
 
 ## Step 4. Summaries (labelled)

@@ -1,0 +1,5 @@
+# Your own private words, one word or phrase per line.
+# If a Claude Code or Codex session contains one of them, tools/recent_sessions.py lists the
+# session but does not print its text. A line that starts with # is only a comment.
+# Example (remove the # in front and put your own word there):
+# project falcon

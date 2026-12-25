@@ -26,7 +26,8 @@ if ($Remove) {
 }
 if (-not $Destination) { throw 'Give a folder, for example: -Destination "G:\My Drive\VaultBackups"' }
 $Source = (Resolve-Path -LiteralPath $Source).ProviderPath.TrimEnd('\')
-$Destination = $Destination.TrimEnd('\')
+$Destination = $Destination.TrimEnd('"').TrimEnd('\')   # "...\" arrives here with a quote at the end
+if ($Destination -match '^[A-Za-z]:$') { throw 'Give a folder on that drive, for example: -Destination "G:\My Drive\VaultBackups"' }
 if (-not (Test-Path -LiteralPath (Join-Path $Source 'AGENTS.md'))) { throw "No AGENTS.md in $Source. Copy the scripts folder into your vault, or give -Source." }
 if (($Destination + '\').StartsWith($Source + '\', [StringComparison]::OrdinalIgnoreCase)) { throw 'The backup folder must be outside the vault.' }
 

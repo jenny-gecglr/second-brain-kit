@@ -14,8 +14,11 @@ MyVault/
   outputs/           things you will copy and use (reports, drafts, doctor report)
   conversations/     one folder per imported chat that is off your main topic
   tools/             small check scripts (vault_doctor.py, link_check.py, recent_sessions.py)
+                     and private_words.txt, your own words for the session list
+  scripts/           jobs you start now and then: backup, chat export list, YouTube list
   skills/            written methods the agent reads before a job (Skill-list.md)
   templates/         page templates with frontmatter
+  .vaultlint.json    settings for the optional vault checker of second-brain-kit; without it, leave it alone
 ```
 The folders `channels/` and `competitors/` are examples from a YouTube-research vault. Rename or delete the ones you do not need; just keep `INDEX.md` honest.
 
@@ -42,6 +45,15 @@ flowchart LR
 
 **Raw and wiki are separate.** `raw/` holds what came in, untouched, so you can always go back to the source and prove where a fact came from. `wiki/` holds what was understood. If an agent damages a wiki page, you rebuild it from raw. If it could damage raw, you lose the evidence. After you take a snapshot (`python -I -X utf8 tools/vault_doctor.py --snapshot`), the doctor reports an ERROR if anything in `raw/` is deleted or changed: by size for every file, and also by content (a sha256 hash) for files up to 50 MB. Files added to `raw/` after the snapshot are not flagged (new imports are normal), so take a new snapshot after you deliberately add raw files.
 
+The [vault checker](https://github.com/jenny-gecglr/second-brain-kit/tree/main/skills/obsidian-second-brain-vault-checker) in second-brain-kit is a second, optional tool with its own snapshot. The two do not read each other's file:
+
+| Tool | Its snapshot of `raw/` | Command that renews it |
+|---|---|---|
+| the doctor in your vault | `tools/raw_manifest.json` | `python -I -X utf8 tools/vault_doctor.py --snapshot` |
+| the optional vault checker | `.vaultlint-raw.json` in the vault root | its own `snapshot` command |
+
+If you use both, renew both after you add raw files. If you use only the doctor, there is only the first one.
+
 **One constitution file.** `AGENTS.md` holds all rules. `CLAUDE.md` only points to it. Other agents (Codex, Gemini CLI) read `AGENTS.md` too, so the rules are the same whoever works in the vault. Keep it under 200 lines: a long rule file is not read carefully. Move detail into `wiki/rules/`.
 
 **An index and a log, always.** After every operation the agent updates `wiki/INDEX.md` and appends one line to `wiki/log.md`. The index lets it find things without opening everything. The log lets you (and the next session) see what happened and when.
@@ -64,7 +76,7 @@ Ask the agent when you want a summary or a comparison; look yourself when you on
 Every wiki page starts with:
 ```yaml
 ---
-type: source        # source | rule | decision | lesson | formula | tool | synthesis
+type: source        # source | rule | decision | lesson | formula | tool | synthesis | index
 updated: 2026-01-31
 privacy: open       # optional: open | internal | private
 ---
@@ -107,10 +119,10 @@ python -I -X utf8 tools/link_check.py
 
 It compares names and links, not meaning. So say `link check` to the agent: it runs the script, adds the related pages it finds by reading, and proposes the links with a reason. You approve, then it writes them.
 
-**Already have a vault from this kit?** Copy `vault-template/tools/link_check.py` and the new `vault_doctor.py` into your vault's `tools` folder and `vault-template/wiki/syntheses/my-second-brain.md` into your `wiki/syntheses`, `vault-template/Notes and tasks.md` into the vault root, and the new `scripts` files into your `scripts` folder. In `AGENTS.md` replace rule 7 of section 1, the part "Hub pages and links" of section 4 and all of section 5. Add `[[my-second-brain]]` to `wiki/INDEX.md`. Then ask: `List the topics in wiki/ that have two or more pages and no hub page, and the pages without any link. Propose the hubs and links, and write nothing until I say yes.`
+**Already have a vault from this kit?** Copy the files of `vault-template/tools` into your vault's `tools` folder (keep your own `private_words.txt` if you have one) and `vault-template/wiki/syntheses/my-second-brain.md` into your `wiki/syntheses`, `vault-template/Notes and tasks.md` into the vault root, and the files of `vault-template/scripts` into your `scripts` folder. In `AGENTS.md` replace rule 7 of section 1, the part "Hub pages and links" of section 4 and all of section 5. Add `[[my-second-brain]]` to `wiki/INDEX.md`. Then ask: `List the topics in wiki/ that have two or more pages and no hub page, and the pages without any link. Propose the hubs and links, and write nothing until I say yes.`
 
 ## Graph colors (optional)
 Obsidian can color graph nodes by folder (Settings, Graph view, Groups). When you add a new folder that will hold notes, add a group for it. This setting is stored in `.obsidian/graph.json`; edit it only while Obsidian is closed, and copy the file first.
 
 ## Hex colors in notes
-Write hex codes in code format, for example `#00FF41` with backticks. A bare `#00FF41` is read as a tag and creates an empty tag node.
+Write hex codes in code format: put a backtick (the character `` ` ``) before and after the code, for example `#00FF41`. If you cannot find that key on your keyboard, ask the agent to do it. A bare `#00FF41` is read as a tag and creates an empty tag node.

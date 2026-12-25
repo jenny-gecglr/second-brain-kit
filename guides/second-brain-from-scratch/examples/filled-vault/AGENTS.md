@@ -40,6 +40,7 @@ wiki/         COMPILED knowledge. Only the agent writes here.
 outputs/      files the owner will copy and use (reports, drafts)
 Notes and tasks.md  the owner's quick notes and tasks, kept by the agent
 tools/        small check scripts (vault_doctor.py, link_check.py, recent_sessions.py ...)
+scripts/      backup, chat export and YouTube scripts
 skills/       written methods ("skills") the agent reads before a job
 templates/    page templates (frontmatter)
 conversations/ one folder per imported chat that is not about your main topic; the note has the chat's name, never "note"
@@ -60,13 +61,15 @@ Every wiki page starts with YAML frontmatter. Links use `[[wikilink]]`. Dates ar
 
 ## 5. Operations
 After every operation: update `wiki/INDEX.md` and append one line to `wiki/log.md`:
-`- 2026-01-31 14:20 | INGEST | raw/transcripts/x.txt -> sources/x | 1 page created`
+`- 2026-01-31 14:20 | INGEST | raw/transcripts/x.txt -> sources/x | 1 page created | by Claude`
 
 - **INGEST** ("ingest <file>"): read the source, update existing pages first, create a new page only if needed, link every page to its hub (section 4), compute numbers with code, never overwrite on conflict (add a `> CONFLICT:` block and ask), then link check, index, log and doctor. If raw files were added: when the doctor shows no error for `raw/`, run it once more with `--snapshot`, so the new files are protected too.
 - **QUERY** ("ask: <question>"): read `INDEX.md`, then the relevant pages. Answer with sources and labels. Offer to save a lasting answer under `wiki/syntheses/`.
 - **NOTE / TASK** ("note: ...", "task: ...", "done: ...", "show my tasks"): write one dated line in the owner's words in `Notes and tasks.md` under Notes or Tasks, or move the task to Done. This needs no approval, index or log line. Never delete a line.
 - **DECIDE** ("from now on ...", "change this rule"): search `AGENTS.md`, `wiki/rules/`, `skills/` and `tools/` for the old version. Show the decision page you would write (one decision, one page, `supersedes:` if it replaces one) and the places to change. Write both after one yes.
 - **CLOSE** ("wrap up", or when a work session ends): list what was done, what is open and what waits for the owner. Propose the decisions and lessons worth saving, with the page each one goes to. Write them in the same session after a yes, linked to their hub.
+- **ARCHIVE** ("<project> is finished, archive it"): set `status: archived` on its hub page and move its lines in the index under a heading `Archive`. Never delete the pages or move them to another folder.
+- **SPLIT THE INDEX** (when `INDEX.md` no longer fits on a few screens; propose it, do it after a yes): one page per part in `wiki/` with `type: index`; `INDEX.md` keeps one line per part. No line may get lost. From then on add new pages to their part.
 - **LINK** ("link check", after every import and weekly): run `python -I -X utf8 tools/link_check.py`. It lists pages without a hub, pages that stand alone and pages that name another page without linking to it. Then look yourself for related pages in different topics. For each proposal name both pages and the reason, marked `in the text` or `guess`. Write after approval.
 - **LINT** ("lint", weekly): run `python -I -X utf8 tools/vault_doctor.py`, read the report, tell the owner the top findings, fix only with approval.
 

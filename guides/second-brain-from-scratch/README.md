@@ -37,7 +37,7 @@ It does not change any note. It rewrites one report file, `examples/filled-vault
 
 0. Get the kit onto your PC: on the [second-brain-kit](https://github.com/jenny-gecglr/second-brain-kit) page click the green **Code** button, then **Download ZIP**, then right-click the zip and **Extract All**. (If you know git, `git clone` works too.) This guide is the folder `guides/second-brain-from-scratch` inside it; every path below starts there.
 1. Install Obsidian, Python and Claude Code (full steps with commands in [01. Setup from zero](docs/01-setup-from-zero.md)).
-2. Copy `vault-template/` to your own folder (and this guide's `scripts/` folder into it), and open that folder in Obsidian.
+2. Copy the folder `vault-template/` to a place of your own and open the copy in Obsidian. Everything your vault needs is inside it.
 3. In that folder run `claude` and paste the first-run message ([docs/01, step 5](docs/01-setup-from-zero.md): open PowerShell in your vault folder, run `claude`, paste it; it also takes the first snapshot of `raw/`).
 4. Run the doctor and expect `ERROR 0 | WARNING 0 | INFO 0`:
 ```powershell
@@ -68,15 +68,16 @@ It grew out of a real vault built over several weeks, and the guide keeps the mi
 
 | Piece | What it is |
 |---|---|
-| `vault-template/` | an empty, ready vault: folders, `AGENTS.md`, `CLAUDE.md`, index, log, page templates, a vault-doctor skill |
-| `vault-template/tools/vault_doctor.py` | a read-only health check: broken links, empty files, changed raw files, future dates, privacy fields |
+| `vault-template/` | an empty, ready vault: folders, `AGENTS.md`, `CLAUDE.md`, index, log, page templates, a vault-doctor skill, and the tools and scripts below |
+| `vault-template/tools/vault_doctor.py` | a health check that changes no note and writes only its own report: broken links, empty files, changed raw files, future dates, privacy fields |
 | `vault-template/tools/link_check.py` | a read-only list of notes that are not connected yet: alone, without a hub page, linked one way, or named but not linked |
 | `vault-template/tools/recent_sessions.py` | a read-only list of the last Claude Code and Codex (ChatGPT) sessions in the vault, so one agent can continue where the other stopped |
 | `docs/` | a 17-part guide from "download Obsidian" to "restore a backup" and "make it yours" |
 | `examples/filled-vault/` | an invented, filled-in vault: decisions, a Drive folder map, one channel import with its check report, a lesson, a rule and a private note. The doctor reports 0 findings on it |
-| `scripts/list_export_titles.py` | lists the conversations in a Claude or ChatGPT export by title, then reads only the ones you chose |
-| `scripts/youtube_list.py` | lists a YouTube channel and keeps a resume file you update with `--mark`, so finished videos are not processed twice |
-| `scripts/schedule-backup.ps1`, `scripts/backup-vault.ps1`, `scripts/test-restore.ps1` | a daily zip backup to your Google Drive (or another synced) folder, set up with one command, and a restore test that proves it works |
+| `vault-template/scripts/list_export_titles.py` | lists the conversations in a Claude or ChatGPT export by title, then reads only the ones you chose |
+| `vault-template/scripts/youtube_list.py` | lists a YouTube channel and keeps a resume file you update with `--mark`, so finished videos are not processed twice |
+| `vault-template/scripts/youtube_details.py` | proposes which videos to take on a big channel, then collects the description links and chapter titles of the chosen ones |
+| `schedule-backup.ps1`, `backup-vault.ps1` and `test-restore.ps1` in `vault-template/scripts/` | a daily zip backup to your Google Drive (or another synced) folder, set up with one command, and a restore test that proves it works |
 
 ## What makes it different
 
@@ -127,17 +128,17 @@ flowchart LR
 | 04 | [Claude history](docs/04-claude-history.md) | export, list, decide, import |
 | 05 | [ChatGPT history](docs/05-chatgpt-history.md) | same, plus the shared-account warning |
 | 06 | [Gemini history](docs/06-gemini-history.md) | Google Takeout, gems |
-| 07 | [Google Drive](docs/07-google-drive.md) | map first, open later; what never comes in |
+| 07 | [Google Drive](docs/07-google-drive.md) | map first, open later; what never comes in; PDFs |
 | 08 | [YouTube data](docs/08-youtube-data.md) | list, select, transcripts, summaries, resume file |
 | 09 | [NotebookLM notebooks](docs/09-notebooklm-notebooks.md) | bringing existing notebooks in |
 | 10 | [Privacy](docs/10-privacy.md) | three levels, what never goes in |
-| 11 | [Updating](docs/11-updating.md) | new videos, new exports, changing a rule, weekly lint |
+| 11 | [Updating](docs/11-updating.md) | new videos, new exports, changing a rule, weekly lint, splitting a long index, finished projects |
 | 12 | [Backup and restore](docs/12-backup.md) | script, schedule, restore test |
 | 13 | [Lessons and pitfalls](docs/13-lessons-and-pitfalls.md) | what went wrong and the rule it became |
 | 14 | [Quality chain](docs/14-quality-chain.md) | cheap agents analyse, others check, a script audits |
 | 15 | [Optional tools](docs/15-optional-tools.md) | speech to text, second agent, scheduled tasks |
 | 16 | [Make it yours](docs/16-make-it-yours.md) | pick an Obsidian theme, color the graph by folder, optional folder colors |
-| 17 | [Daily use](docs/17-daily-use.md) | what to say: add, ask, note, task, change a rule, wrap up |
+| 17 | [Daily use](docs/17-daily-use.md) | what to say: add, ask, note, task, change a rule, wrap up; writing from your phone |
 
 ## Requirements
 
@@ -150,7 +151,7 @@ flowchart LR
 | [ChatGPT with Codex](https://learn.chatgpt.com/docs/codex/cli) | a second agent in the same vault | optional; desktop app or command line, see [step 7](docs/01-setup-from-zero.md#step-7-connect-chatgpt-to-the-same-vault-optional) |
 | [Git for Windows](https://git-scm.com/downloads/win) | only if you want `git clone` or your own GitHub copy | optional; "Download ZIP" works without it |
 | [`yt-dlp`](https://github.com/yt-dlp/yt-dlp) | YouTube listing (chapter 08) | `pip install yt-dlp` |
-| [NotebookLM](https://notebook.google.com) and its command-line tool [`notebooklm-mcp-cli`](https://pypi.org/project/notebooklm-mcp-cli/) | transcripts and summaries (chapters 08, 09) | optional; `pip install notebooklm-mcp-cli`, then `nlm login` (you sign in yourself). It uses undocumented Google interfaces: personal use, at your own risk |
+| [NotebookLM](https://notebook.google.com) and its command-line tool [`notebooklm-mcp-cli`](https://pypi.org/project/notebooklm-mcp-cli/) | transcripts and summaries (chapters 08, 09) | optional; `pip install notebooklm-mcp-cli`, then `nlm login --storage protected` (you sign in yourself). It uses undocumented Google interfaces: personal use, at your own risk |
 | [Google Takeout](https://takeout.google.com) | the Gemini history (chapter 06) | a Google account; nothing to install |
 | A cloud-synced folder | backups that leave your PC | [Google Drive for desktop](https://workspace.google.com/products/drive/), OneDrive or Dropbox |
 
@@ -177,10 +178,11 @@ Do not publish your vault. If you build a public template from your own work:
 ## Tested
 
 Tested on Windows 11 with PowerShell 5.1 and Python 3.14:
-- the doctor on a clean vault (0 findings) and on a vault with deliberately injected faults (broken link, empty file, deleted and changed raw file, future date, BOM, stray root file, missing privacy field, missing frontmatter, missing decision fields): all detected;
-- `backup-vault.ps1` and `test-restore.ps1` (backup, restore, doctor on the restored copy, error log on a missing source);
-- `schedule-backup.ps1`: a daily task was created, run and removed, with spaces and accents in the folder names;
+- the doctor with `tests/test_vault_doctor.py` (27 checks): a clean vault gives 0 findings, and every injected fault (such as a broken link, an empty file, a changed or deleted raw file, a future date) is found; a vault with 3,000 invented notes takes about 6 seconds;
+- `backup-vault.ps1` and `test-restore.ps1` with `tests/test_backup.ps1` (11 checks): backup, restore, the doctor on the restored copy, files that are open or locked in another program, a missing source, a backslash after the folder name;
+- `schedule-backup.ps1`: a daily task was created, run and removed, with spaces, accents and an apostrophe in the folder names;
 - `list_export_titles.py` with `tests/test_list_export_titles.py` (8 checks on invented Claude and ChatGPT exports, also split ones), and its title list on a real Claude export;
+- `youtube_details.py` with `tests/test_youtube_details.py` (17 checks, without a network), and on a real public channel;
 - `youtube_list.py` on a public channel (tested by the author on a public channel with network access; the offline parts were re-run independently): listing, the resume file not being overwritten, `--mark` with a valid and an invalid status, and the incomplete list;
 - Codex CLI 0.172.0 started in a copy of `vault-template/`: `codex debug prompt-input` shows that it loads `AGENTS.md` by itself and does not load `CLAUDE.md`;
 - `link_check.py` with `tests/test_link_check.py` (12 checks on an invented vault) and on the example vault (nothing found);

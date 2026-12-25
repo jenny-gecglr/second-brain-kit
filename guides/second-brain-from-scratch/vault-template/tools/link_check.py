@@ -7,8 +7,8 @@ proposals, the owner approves, then the links are written.
 Usage (from the vault root or anywhere):
   python -I -X utf8 tools/link_check.py
 
-It looks at the notes in wiki/ and conversations/ (not at INDEX.md and log.md, because
-a line in the index does not connect a note to its topic) and reports:
+It looks at the notes in wiki/ and conversations/ (not at log.md, INDEX.md and other pages
+with `type: index`, because a line in an index does not connect a note to its topic) and reports:
   ALONE    no other note links to it and it links to no other note
   NO HUB   no hub page is linked with it in both directions
            (a hub is a page that is linked both ways with two or more notes)
@@ -39,6 +39,9 @@ def load():
                 if f.lower().endswith('.md') and rel.lower() not in NOT_NOTES:
                     with open(path, 'rb') as fh:
                         body = fh.read().decode('utf-8-sig', errors='replace').replace('\r\n', '\n')
+                    head = re.match(r'---\n(.*?)\n---', body, flags=re.S)
+                    if head and re.search(r'(?m)^type:\s*["\']?index\b', head.group(1)):
+                        continue
                     # an accent can be stored in two ways; use one, so names and links match
                     notes[unicodedata.normalize('NFC', rel[:-3])] = unicodedata.normalize('NFC', body)
     return notes

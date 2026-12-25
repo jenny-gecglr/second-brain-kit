@@ -33,3 +33,24 @@ jobs:
       - name: Self test, session list of the guide
         working-directory: guides/second-brain-from-scratch
         run: python -X utf8 tests/test_recent_sessions.py
+      - name: Self test, vault doctor of the guide
+        working-directory: guides/second-brain-from-scratch
+        run: python -X utf8 tests/test_vault_doctor.py
+      - name: Self test, YouTube details of the guide
+        working-directory: guides/second-brain-from-scratch
+        run: python -X utf8 tests/test_youtube_details.py
+      - name: Template and example of the guide use the same tools
+        working-directory: guides/second-brain-from-scratch
+        run: python -X utf8 tests/test_copies.py
+
+  backup:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Self test, backup and restore of the guide
+        working-directory: guides/second-brain-from-scratch
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tests\test_backup.ps1

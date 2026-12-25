@@ -12,4 +12,4 @@ python -I -X utf8 tools/vault_doctor.py
 
 The doctor report in `outputs/vault-doctor/` carries the date it was generated, which is later than the dates inside the example log.
 
-Do not use this folder as your own vault. Start from `vault-template/`.
+Do not use this folder as your own vault. Start from `vault-template/`; the `scripts` folder is only there.

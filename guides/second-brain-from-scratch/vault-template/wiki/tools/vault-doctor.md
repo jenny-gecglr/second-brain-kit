@@ -5,7 +5,7 @@ updated: 2026-01-01
 ---
 # Vault doctor
 
-`tools/vault_doctor.py` scans the whole vault and **reports** problems. It never edits, deletes or moves anything. The owner approves fixes one by one.
+`tools/vault_doctor.py` scans the whole vault and **reports** problems. It never edits, deletes or moves your notes or anything in `raw/`. It writes only its report and, with `--snapshot`, `tools/raw_manifest.json`. The owner approves fixes one by one.
 
 ```
 python -I -X utf8 tools/vault_doctor.py             # check and write the report
@@ -23,6 +23,6 @@ Report: `outputs/vault-doctor/vault-doctor-report.md` (overwritten each run). Ex
 
 Part of: [[my-second-brain]]
 
-For hub pages and missing links in detail run `python -I -X utf8 tools/link_check.py`. It is read-only too.
+For hub pages and missing links in detail run `python -I -X utf8 tools/link_check.py`. It writes nothing at all.
 
 Limit: it checks **structure only**. It cannot tell whether a fact is true. That is the job of the quality chain (see `AGENTS.md` section 7).

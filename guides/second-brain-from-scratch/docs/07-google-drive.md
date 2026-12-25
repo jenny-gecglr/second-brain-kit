@@ -49,5 +49,14 @@ The skipped categories are written down **by category name only** (never by file
 ## Google files (Docs, Sheets)
 Google Docs and Sheets are not ordinary files. Download them as `.docx` or `.xlsx` (or `.csv` for sheets) into `raw/notes/` before importing, or read them through the connector. Never edit the Google original from the vault.
 
+## PDFs
+Claude Code reads a short PDF directly. For a long one (more than 10 pages) or one you will search again, keep its text next to it. Copy the PDF into `raw/notes/`, install the reader once with `pip install pypdf`, and say:
+```text
+Extract the text of raw/notes/<file>.pdf with Python and pypdf, page by page, and save it as
+raw/notes/<file> (text).txt with the page numbers. Do not change the PDF and do not rewrite the text.
+Tell me how many pages there are and which pages have no text.
+```
+Then ask for the note: `Add raw/notes/<file> (text).txt to my second brain`. Pages without text are usually scans or pictures: the agent has to look at those pages in the PDF itself, so check numbers and names from them yourself.
+
 ## A file you decided never to import
 Write one rule page, `wiki/decisions/never-import-<topic>`, naming the **category** (not the file). Every future session then knows not to read it.

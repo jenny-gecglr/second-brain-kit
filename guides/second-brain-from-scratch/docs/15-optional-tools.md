@@ -13,6 +13,12 @@ The quality chain works best with at least two different tools: one that produce
 ## Scheduled tasks
 A recurring agent job (weekly scan, daily summary). Keep each task's rules in a wiki page, make it log what it did, and make it prove what input it saw (see lesson 10).
 
+## Before you install a skill or a plugin
+A skill is a set of instructions your agent will follow, so a bad one can make it download and run something. Fake copies of popular skills exist ([JFrog report, December 2026](https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/)).
+1. Look at who wrote it, find the original repository and install only from there, not from a listing site. A download count, a trending list or a "safe" badge is not proof: one of the fake skills passed three security scans.
+2. Have the agent read `SKILL.md` and every file next to it **without running anything**. Do not install it if it says "run this right after installing", hides code or downloads a program.
+3. The agent tells you in plain words what it found. Install only after your yes. Do the same before every update: a skill that was clean can turn bad later.
+
 ## What to avoid adding
 - Anything that wants to run in the background on all your folders.
 - Tools that send your whole vault to a cloud service. Check what leaves your PC before you install.

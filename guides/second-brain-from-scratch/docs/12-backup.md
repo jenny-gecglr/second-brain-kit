@@ -2,6 +2,8 @@
 
 Your vault is plain files, so backup is easy. The part people skip is proving the backup can be restored.
 
+**This step is required.** The service is your choice: Google Drive, OneDrive or Dropbox. It only stores the zip; bringing Google Drive documents into the vault is a separate, optional step ([chapter 07](07-google-drive.md)).
+
 ## What to protect against
 | Risk | Example | Protection |
 |---|---|---|
@@ -20,7 +22,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\schedule-backup.ps1 
 ```
 It makes the first backup at once and then one every day at 21:00. If the PC is off at 21:00, the backup runs when you are back. Add `-Time 13:30` for another time or `-KeepDays 60` to keep backups longer than 30 days. Run it again to change something. To stop it, use `-Remove` in place of `-Destination ...`; your zips stay.
 
-You can also ask the agent: `Set up the daily backup to my Google Drive folder with scripts/schedule-backup.ps1.`
+You can also ask the agent: `Set up the daily backup to my cloud folder <path> with scripts/schedule-backup.ps1.`
 
 ## Step 3. Test the restore (do this once, then monthly)
 ```powershell

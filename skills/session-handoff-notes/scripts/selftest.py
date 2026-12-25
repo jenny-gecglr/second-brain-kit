@@ -103,6 +103,8 @@ BROKEN = [
     ("H04", "file without backticks", changed("`notes/a.txt`", "notes/a.txt")),
     ("H06", "two next steps", changed("Run the report.", "Run the report.\nThen send it.")),
     ("H07", "decision without reason", changed(" because the reader uses a spreadsheet", "")),
+    ("H07", "decision without bullet or reason",
+     changed("- picked CSV because the reader uses a spreadsheet", "Picked CSV")),
 ]
 for rule_id, name, text in BROKEN:
     case("%s reports %s" % (rule_id, name), rule_id in rules_for(text))

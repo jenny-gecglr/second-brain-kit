@@ -21,6 +21,9 @@ jobs:
       - name: Self test, obsidian-second-brain-vault-checker
         working-directory: skills/obsidian-second-brain-vault-checker
         run: python -X utf8 scripts/selftest.py
+      - name: Self test, deep clean of the vault checker
+        working-directory: skills/obsidian-second-brain-vault-checker
+        run: python -X utf8 scripts/test_deep.py
       - name: Self test, session-handoff-notes
         working-directory: skills/session-handoff-notes
         run: python -X utf8 scripts/selftest.py
@@ -42,6 +45,9 @@ jobs:
       - name: Template and example of the guide use the same tools
         working-directory: guides/second-brain-from-scratch
         run: python -X utf8 tests/test_copies.py
+      - name: Self test, rule reminder and parts check of the guide
+        working-directory: guides/second-brain-from-scratch
+        run: python -X utf8 tests/test_rules_and_parts.py
 
   backup:
     runs-on: windows-latest

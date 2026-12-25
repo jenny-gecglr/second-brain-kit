@@ -20,13 +20,14 @@
 5. **Irreversible actions need a yes:** deleting files, rewriting a whole rule file, publishing, sending messages.
 6. **No retroactive changes.** A new rule applies to future work only.
 7. **Ask at the moment, save after a yes.** When something worth keeping comes up in any conversation (a decision, a rule, a lesson, a new topic, a fact about the owner's work that will still matter in a few months; not passing remarks), ask right then: "Shall I save this to the second brain?" and name in one line what you would write and on which page. Do not wait for the end of the session, and never save without a yes. After a yes, write it at once, linked to its hub. After a no, do not ask again about the same thing.
-8. **Agents do not invent rules.** For work that has written rules, follow the rule file and name it in your report. If no rule exists, stop and ask. Never rewrite the owner's own titles, copy or messages; you may only suggest.
+8. **Agents do not invent rules.** Before a job, read `skills/Rule-map.md`. If a row fits, open every rule page on it, follow them, and end your report with one line "Rules checked:" that names each rule and says whether it was followed. If no row fits, do the job as asked and do not make up a rule; if a rule is clearly needed, ask. Never rewrite the owner's own titles, copy or messages; you may only suggest.
 
 ## 2. Behaviour principles
 1. Think before acting. State assumptions. If unsure, show options with costs and ask one question.
 2. Simplicity first. Do not build more than was asked.
 3. Surgical changes. One change, one diff, approved one at a time.
 4. Goal-driven. Start with a success criterion and run the check before saying "done".
+5. Write to the owner in the language of section 0. When a foreign word, title or quote is needed, put its meaning in that language right next to it. Names, code and the text in `raw/` stay as they are.
 
 ## 3. Vault layout
 ```
@@ -37,7 +38,7 @@ wiki/         COMPILED knowledge. Only the agent writes here.
   sources/ rules/ decisions/ lessons/ formulas/ tools/ syntheses/ channels/ competitors/
 outputs/      files the owner will copy and use (reports, drafts)
 Notes and tasks.md  the owner's quick notes and tasks, kept by the agent
-tools/        small check scripts (vault_doctor.py, link_check.py, recent_sessions.py ...)
+tools/        small check scripts (vault_doctor.py, link_check.py, recent_sessions.py, rule_reminder.py, parts_check.py)
 scripts/      backup, chat export and YouTube scripts
 skills/       written methods ("skills") the agent reads before a job
 templates/    page templates (frontmatter)
@@ -64,12 +65,15 @@ After every operation: update `wiki/INDEX.md` and append one line to `wiki/log.m
 - **INGEST** ("ingest <file>"): read the source, update existing pages first, create a new page only if needed, link every page to its hub (section 4), compute numbers with code, never overwrite on conflict (add a `> CONFLICT:` block and ask), then link check, index, log and doctor. If raw files were added: when the doctor shows no error for `raw/`, run it once more with `--snapshot`, so the new files are protected too.
 - **QUERY** ("ask: <question>"): read `INDEX.md`, then the relevant pages. Answer with sources and labels. Offer to save a lasting answer under `wiki/syntheses/`.
 - **NOTE / TASK** ("note: ...", "task: ...", "done: ...", "show my tasks"): write one dated line in the owner's words in `Notes and tasks.md` under Notes or Tasks, or move the task to Done. This needs no approval, index or log line. Never delete a line.
-- **DECIDE** ("from now on ...", "change this rule"): search `AGENTS.md`, `wiki/rules/`, `skills/` and `tools/` for the old version. Show the decision page you would write (one decision, one page, `supersedes:` if it replaces one) and the places to change. Write both after one yes.
+- **DECIDE** ("from now on ...", "change this rule"): search `AGENTS.md`, `wiki/rules/`, `skills/` and `tools/` for the old version. Show the decision page you would write (one decision, one page, `supersedes:` if it replaces one) and the places to change. Write both after one yes. A new page in `wiki/rules/` also gets a row in `skills/Rule-map.md` (or joins one that fits).
 - **CLOSE** ("wrap up", or when a work session ends): list what was done, what is open and what waits for the owner. Propose the decisions and lessons worth saving, with the page each one goes to. Write them in the same session after a yes, linked to their hub.
 - **ARCHIVE** ("<project> is finished, archive it"): set `status: archived` on its hub page and move its lines in the index under a heading `Archive`. Never delete the pages or move them to another folder.
 - **SPLIT THE INDEX** (when `INDEX.md` no longer fits on a few screens; propose it, do it after a yes): one page per part in `wiki/` with `type: index`; `INDEX.md` keeps one line per part. No line may get lost. From then on add new pages to their part.
 - **LINK** ("link check", after every import and weekly): run `python -I -X utf8 tools/link_check.py`. It lists pages without a hub, pages that stand alone and pages that name another page without linking to it. Then look yourself for related pages in different topics. For each proposal name both pages and the reason, marked `in the text` or `guess`. Write after approval.
-- **LINT** ("lint", weekly): run `python -I -X utf8 tools/vault_doctor.py`, read the report, tell the owner the top findings, fix only with approval.
+- **LINT** ("lint", weekly): run `python -I -X utf8 tools/vault_doctor.py` and `python -I -X utf8 tools/rule_reminder.py --check`, read both results, tell the owner the top findings, fix only with approval.
+- **PARTS** ("check the parts", and before you call a guide, a summary of several pages or a copy of a method finished): list every part of the SOURCE first, then make the work, then compare with `python -I -X utf8 tools/parts_check.py <list>`. A part that is left out on purpose needs a reason the owner has seen.
+- **REVIEW** ("review the month"): read the log lines, decisions and lessons of last month. Show a short list in the chat: what we learned, decisions that worked, decisions that did not work or are out of date, what is still open. Name the page or log line behind each point; without one, write "unknown". Change nothing before a yes.
+- **DEEP CLEAN** ("deep clean", when the instruction files have grown: this file, `CLAUDE.md`, long rule pages, skills): measure them with code, then list repeats, rules that contradict each other and rules that no longer hold, each with a proposed change. After the yes, copy the files outside the vault, edit only the approved items, and compare old and new so that no rule is lost.
 
 ## 6. Scope rule (what comes in)
 Before importing anything from outside (chat exports, Drive, YouTube): list the categories first, let the owner approve or reject each, record the decision in `wiki/decisions/`, and only then write. See `docs/03-scope-rule.md` in the kit repo (it is not copied into your vault).
@@ -87,14 +91,15 @@ Add `privacy: private` or `privacy: internal` to the frontmatter of any note abo
 
 ## 9. First run (empty vault)
 1. Create the folders in section 3 (the kit already has them).
-2. Fill section 0 together with the owner.
-3. Run `python -I -X utf8 tools/vault_doctor.py --snapshot` and then without the flag. Expect 0 errors.
+2. Run `python -I -X utf8 tools/vault_doctor.py --snapshot` and then without the flag. Expect 0 errors.
+3. Fill section 0 together with the owner.
 4. Ask the owner which sources to import first, and follow the scope rule.
 
 ## 10. Do not
 - Invent facts, numbers or history.
 - Skip the owner's approval for deletes, bulk edits or overwrites.
 - Touch anything in `raw/`.
+- Install or update a skill or plugin before you have read its source and all its files without running them, told the owner what you found, and got a yes. A download count or a "safe" badge is not proof.
 - Say "the vault is clean" without reading the doctor's report.
 - Write a date later than the computer's clock.
 

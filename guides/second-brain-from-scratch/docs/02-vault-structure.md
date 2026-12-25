@@ -13,10 +13,12 @@ MyVault/
     sources/ rules/ decisions/ lessons/ formulas/ tools/ syntheses/ channels/ competitors/
   outputs/           things you will copy and use (reports, drafts, doctor report)
   conversations/     one folder per imported chat that is off your main topic
-  tools/             small check scripts (vault_doctor.py, link_check.py, recent_sessions.py)
+  tools/             small check scripts (vault_doctor.py, link_check.py, recent_sessions.py,
+                     rule_reminder.py, parts_check.py)
                      and private_words.txt, your own words for the session list
   scripts/           jobs you start now and then: backup, chat export list, YouTube list
-  skills/            written methods the agent reads before a job (Skill-list.md)
+  skills/            written methods the agent reads before a job (Skill-list.md),
+                     and Rule-map.md: which rule pages belong to which job (see chapter 11)
   templates/         page templates with frontmatter
   .vaultlint.json    settings for the optional vault checker of second-brain-kit; without it, leave it alone
 ```
@@ -119,7 +121,7 @@ python -I -X utf8 tools/link_check.py
 
 It compares names and links, not meaning. So say `link check` to the agent: it runs the script, adds the related pages it finds by reading, and proposes the links with a reason. You approve, then it writes them.
 
-**Already have a vault from this kit?** Copy the files of `vault-template/tools` into your vault's `tools` folder (keep your own `private_words.txt` if you have one) and `vault-template/wiki/syntheses/my-second-brain.md` into your `wiki/syntheses`, `vault-template/Notes and tasks.md` into the vault root, and the files of `vault-template/scripts` into your `scripts` folder. In `AGENTS.md` replace rule 7 of section 1, the part "Hub pages and links" of section 4 and all of section 5. Add `[[my-second-brain]]` to `wiki/INDEX.md`. Then ask: `List the topics in wiki/ that have two or more pages and no hub page, and the pages without any link. Propose the hubs and links, and write nothing until I say yes.`
+**Already have a vault from this kit?** Copy the files of `vault-template/tools` into your vault's `tools` folder (keep your own `private_words.txt` if you have one) and `vault-template/wiki/syntheses/my-second-brain.md` into your `wiki/syntheses`, `vault-template/Notes and tasks.md` into the vault root, `vault-template/skills/Rule-map.md` into your `skills` folder (only if you do not have one yet), and the files of `vault-template/scripts` into your `scripts` folder. In `AGENTS.md` replace rules 7 and 8 of section 1, the `tools/` line of section 3, the part "Hub pages and links" of section 4 and all of section 5, and copy point 5 of section 2 (your language) and the line about installing a skill in section 10. Add `[[my-second-brain]]` to `wiki/INDEX.md`. Then ask: `List the topics in wiki/ that have two or more pages and no hub page, and the pages without any link. Propose the hubs and links, and write nothing until I say yes.` If you already have rule pages, ask as well: `Fill skills/Rule-map.md from my pages in wiki/rules/ and show me the rows first.`
 
 ## Graph colors (optional)
 Obsidian can color graph nodes by folder (Settings, Graph view, Groups). When you add a new folder that will hold notes, add a group for it. This setting is stored in `.obsidian/graph.json`; edit it only while Obsidian is closed, and copy the file first.

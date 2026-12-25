@@ -86,7 +86,7 @@ mkdir -p ~/.claude/skills
 cp -r second-brain-kit/skills/session-handoff-notes ~/.claude/skills/
 ```
 
-Say "wrap up the session" or "from now on we send at 18:00". The skill runs the scripts and asks before it writes or changes anything.
+Say "wrap up the session" or "from now on we send at 18:00". The skill writes and checks the handoff note, and asks before it writes to your log or notes or changes a rule.
 
 ## Why this exists
 
@@ -94,33 +94,48 @@ A new agent session knows only what was written down. A summary typed in a hurry
 
 ## How it works
 
-Closing a session:
+Closing a session, at about 25 percent of the context window or when the job is finished, whichever comes first:
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"fontFamily":"Georgia, serif","primaryColor":"#1F3026","primaryTextColor":"#C7B3A3","primaryBorderColor":"#8F8E66","lineColor":"#8F8E66","edgeLabelBackground":"#1F3026","tertiaryTextColor":"#C7B3A3"}}}%%
-flowchart LR
-    N["handoff.py new"]:::cTool --> F["Agent fills the sections"]:::cBase
-    F --> C["handoff.py check"]:::cTool
-    C -- "problems" --> F
-    C -- "ready" --> A{"Record it in the log?"}:::cGate
-    A --> U["handoff.py unlogged"]:::cTool
-    U --> R["Next session reads note and log"]:::cOut
+flowchart TB
+    W["At about 25 percent of the context, or when the job is finished"]:::cBase --> N["handoff.py new: empty note, recent files listed"]:::cTool
+    N --> F["A small model drafts it: done, not finished, waiting for approval, decisions with reasons, next step"]:::cBase
+    F --> M["The main session checks the draft against the files"]:::cBase
+    M --> C["handoff.py check"]:::cTool
+    C -- "problems" --> M
+    C -- "ready" --> S["Short summary on screen"]:::cBase
+    S --> A{"Record it in the log and notes?"}:::cGate
+    A -- "yes" --> L["Decisions, status page, one log line"]:::cBase
+    L --> U["handoff.py unlogged, until it reports 0"]:::cTool
+    U --> Q["Is the job finished?"]:::cBase
+    A -- "no, or no answer yet" --> Q
+    Q -- "no" --> O["The agent opens a clean conversation with the note's path"]:::cBase
+    Q -- "yes" --> T["You open a new conversation for the next job"]:::cBase
+    O --> R["It reads instructions, log and note first"]:::cOut
+    T --> R
     classDef cBase fill:#1F3026,stroke:#8F8E66,color:#C7B3A3,stroke-width:1.5px
     classDef cGate fill:#582377,stroke:#A3787B,color:#E6D9CC,stroke-width:1.5px
     classDef cTool fill:#C7B3A3,stroke:#8F8E66,color:#1D0C15,stroke-width:1.5px
     classDef cOut fill:#77732C,stroke:#C7B3A3,color:#F2E8DD,stroke-width:1.5px
 ```
 
+A small model writes the draft and the main session checks it, so the large model's context is not spent on summarizing. If the job is not finished, the agent opens a clean conversation without asking; if your tool cannot do that, it asks you to open one. The new conversation reads the project instructions, the log's last lines and the note before anything else. The number is for a window of 1 million tokens, about 250,000 tokens: 80 percent was far too late there, and 14 measured conversations already stood at 121,000 to 125,000 tokens before any work.
+
 Changing a rule:
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"fontFamily":"Georgia, serif","primaryColor":"#1F3026","primaryTextColor":"#C7B3A3","primaryBorderColor":"#8F8E66","lineColor":"#8F8E66","edgeLabelBackground":"#1F3026","tertiaryTextColor":"#C7B3A3"}}}%%
-flowchart LR
-    D["Decision in one sentence"]:::cBase --> S["find_old_rule.py"]:::cTool
+flowchart TB
+    D["Decision in one sentence, with your words and the date"]:::cBase --> S["find_old_rule.py: every spelling, in every place rules are written"]:::cTool
     S --> L["Current list, history list, not searched"]:::cOut
-    L --> A{"You approve the changes"}:::cGate
-    A --> E["Back up, change, record"]:::cBase
-    E --> S
+    L --> K["Open similar rules: does one contradict the new one?"]:::cBase
+    K --> A{"You approve the list: old and new text"}:::cGate
+    A --> E["Back up, then change. Versioned file: new version. Check tool: updated and tested"]:::cBase
+    E --> P["Record: decision page, index, log line, tied to the task it applies to"]:::cBase
+    P --> V["Same search again"]:::cTool
+    V -- "old line still there" --> L
+    V -- "only explained lines left" --> X["Listed for you: published copies that are now behind"]:::cOut
     classDef cBase fill:#1F3026,stroke:#8F8E66,color:#C7B3A3,stroke-width:1.5px
     classDef cGate fill:#582377,stroke:#A3787B,color:#E6D9CC,stroke-width:1.5px
     classDef cTool fill:#C7B3A3,stroke:#8F8E66,color:#1D0C15,stroke-width:1.5px
@@ -143,8 +158,10 @@ The sections are: Done, Not finished, Open decisions, Waiting for approval, Deci
 
 ## What makes it different
 
+- The handoff has a fixed moment. It comes at about 25 percent of the context, not when the window is nearly full.
 - The handoff note is checked, not only written. A missing file or a later edit is reported.
 - "Waiting for approval" is its own required section, so a paid or publishing step is not quietly picked up by the next session.
+- A new rule is compared with similar ones first. If one contradicts it, you are asked which one holds.
 - The rule search starts from the old rule, not from a list of files someone remembers, and knows that one rule is written in several ways.
 - History is shown but kept apart from what should change.
 
@@ -173,8 +190,8 @@ python -B -I -X utf8 scripts/selftest.py
 Expected last lines:
 
 ```
-handoff.py 28/28, find_old_rule.py 88/88
-SELFTEST OK 116/116
+handoff.py 29/29, find_old_rule.py 88/88
+SELFTEST OK 117/117
 ```
 
 ## FAQ

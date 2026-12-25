@@ -12,6 +12,9 @@ You do not need commands. Open the agent in your vault folder and talk. These se
 | `Show my tasks` | the open tasks, in the chat |
 | `Done: <task>` | the task moves to Done, with the date |
 | `From now on <new rule>` | it looks for the old rule everywhere, shows you the decision page and the places to change, and writes them after your yes |
+| `Check the parts` | before a guide or a summary is called finished: its parts are counted in the source and compared with the result |
+| `Review the month` | what you learned, which decisions worked, which are out of date and what is open; you choose what changes |
+| `Deep clean` | the long instruction files are measured, and repeats and contradictions are listed; only what you approve is changed |
 | `Link check` | what is not connected yet, with proposals |
 | `Check the vault` | the doctor runs and you get the top findings |
 | `<project> is finished, archive it` | its hub page is marked as archived and its lines in the index move under `Archive`; nothing is deleted |
@@ -38,4 +41,5 @@ Put articles in `raw/clippings/`. The official [Obsidian Web Clipper](https://ob
 - **Any day:** ask, add, note, task.
 - **End of a work session:** `Wrap up`.
 - **Once a week:** `Check the vault`, `Link check`, and the notes question above.
-- **Once a month:** the restore test ([chapter 12](12-backup.md)).
+- **Once a month:** `Review the month` ([chapter 11](11-updating.md)) and the restore test ([chapter 12](12-backup.md)).
+- **Now and then:** `Deep clean`, when the instruction files have grown.

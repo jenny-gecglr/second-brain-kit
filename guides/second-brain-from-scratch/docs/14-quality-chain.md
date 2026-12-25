@@ -43,7 +43,7 @@ flowchart TD
 3. **Unchecked output is labelled "not checked".** It does not get a checkmark.
 4. **Mid-level work is checked too.** Merging and design done by the mid-level agent goes through an independent checker as well.
 5. **Count with code.** If a check is countable (title lengths, word counts, matching ratios), a script does it; an agent only reads the script's output.
-6. **Agents do not make up rules.** For any task that has written rules, the brief names the rule file by path, the agent reports each change with the rule it applied, and if no rule exists it stops and asks. Your own titles, hooks or copy are never rewritten by an agent; it may only suggest. A check finding never overrides your decision: it is reported to you.
+6. **Agents do not make up rules.** For any task that has written rules, the brief names the rule file by path, the agent reports each change with the rule it applied, and if no rule exists it does the job as asked, does not make one up, and asks when a rule is clearly needed. Your own titles, hooks or copy are never rewritten by an agent; it may only suggest. A check finding never overrides your decision: it is reported to you.
 7. **Scripts check scripts.** A check script that cannot find a rule's counterpart in code reports "this rule is not measured".
 
 ## What the vault doctor adds and what it does not

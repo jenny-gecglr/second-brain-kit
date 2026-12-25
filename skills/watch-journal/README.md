@@ -15,11 +15,13 @@
   | Netflix | Viewing history ("Download all") and Continue Watching | History is verified into the journal; unfinished titles get a note |
   | Disney+ | Watch Again and Continue Watching | Watch Again titles are added after a name and year check; unfinished titles get a note |
   | HBO Max | My Stuff, both tabs: Continue Watching and My List | Unfinished titles get a note; My List titles are only reported, since they are not watched |
-  | IMDb | Your watchlist and ratings exports | Titles on your lists are added as seen; ratings, IMDb scores and genres fill empty cells |
+  | IMDb | Your watchlist and ratings exports | Titles on your lists are added as seen, so leave the watchlist out if yours is a to-watch list; ratings, IMDb scores and genres fill empty cells |
   | IMDb dataset | The public [`title.ratings.tsv.gz`](https://datasets.imdbws.com/) (personal, non-commercial use) | Fills empty IMDb scores by IMDb id |
 
-- **Just tell your AI.** Saw something at the cinema, or on a service with no export? Say "I watched X". It asks for your rating and writes it in your journal. If you use IMDb, it checks the title and year with you, then adds it to your IMDb watchlist with the rating you gave, in your signed-in browser.
-- **Nothing is guessed.** A title from your viewing history is written only when one catalog entry matches both the name in your export and a second source (original title and year); anything else waits in `Review.md` for you. A title that has no history behind it (Watch Again, "I watched X") is checked by name and year first, and reported instead of added when it is unclear.
+  Each weekly run first copies your tables into a dated backup folder. It opens only your own profile on each service, and it does not replace your online page if the new one has fewer titles.
+
+- **Just tell your AI.** Saw something at the cinema, or on a service with no export? Say "I watched X". It asks for your rating and writes it in your journal. If you use IMDb, it checks the title and year with you, then adds it to your IMDb watchlist with the rating you gave, in your signed-in browser. If you use that list for titles still to watch, it sets only the rating.
+- **Nothing is guessed.** A title from your viewing history is written only when one catalog entry matches both the name in your export and a second source (original title and year); anything else waits in `Review.md` for you. A title that has no history behind it (Watch Again, "I watched X") is checked by name and year first, and reported instead of added when it is unclear. An unfinished title that is not in your journal yet gets a row under the name the service shows.
 - **Plain Markdown.** `Films.md` and `Series.md` read well in any editor, including Obsidian, and you can add your own columns.
 - **One HTML page.** Search, genre filters, collections (a film series or a whole cinematic universe), a "By collection" view in release order, and a Share button.
 
@@ -55,16 +57,16 @@ It exits with code 1, because two titles wait for you. `Films.md` now starts lik
 
 | Date | Title | Local title | Year | Platform | Rewatched |
 |---|---|---|---|---|---|
-| 2026-03-14 | The Copper Lighthouse |  | 2019 | Netflix | Netflix: 2 record(s), 2026-01-02 / 2026-03-14 |
-| 2026-02-01 | Glass Meridian |  | 2021 | Netflix |  |
-| 2026-01-18 | The Paper Orchard | Jardin de Papier | 2017 | Netflix |  |
+| 2026-03-14 | The Copper Lighthouse | | 2019 | Netflix | Netflix: 2 record(s), 2026-01-02 / 2026-03-14 |
+| 2026-02-01 | Glass Meridian | | 2021 | Netflix | |
+| 2026-01-18 | The Paper Orchard | Jardin de Papier | 2017 | Netflix | |
 
 The catalog holds two films called Glass Meridian; the year picked the right one. `Review.md` holds what could not be confirmed:
 
 | OK | Export name | Last watched | Hint | Closest catalog entry |
 |---|---|---|---|---|
-|  | Marigold Night Shift | 2026-01-11 | Marigold Night Shift (2009) | Marigold Night Shift (2016, film) |
-|  | Untitled Home Video | 2026-01-05 | none | not found |
+| | Marigold Night Shift | 2026-01-11 | Marigold Night Shift (2009) | Marigold Night Shift (2016, film) |
+| | Untitled Home Video | 2026-01-05 | none | not found |
 
 Add the IMDb list and the unfinished list, fill genres and collections, record a cinema visit, and build the page:
 
@@ -104,10 +106,11 @@ The first run without hints puts every title in the review list and writes `hint
 | `netflix EXPORT.csv` | Group, look up, verify, write. Safe to run again with a newer export |
 | `--hints FILE` | Lines of `export name\|original title\|year\|film or series` |
 | `--date-format` | Date format in the export, default `%m/%d/%y` |
-| `--season-word WORD` | Your language's word for season, part or episode; repeat it for several words |
+| `--season-word TERM` | Your language's word for season, part or episode; repeat it for several words |
 | `approve` | Apply the `x` and `-` marks in `Review.md` |
-| `imdb EXPORT.csv` | Add a watchlist or ratings export. Matches by IMDb id first, so a title IMDb names differently is not added twice. Fills only empty cells; leaves watch date and platform blank on new rows |
+| `imdb EXPORT.csv` | Add a watchlist or ratings export. Matches by IMDb id first, so a title IMDb names differently is not added twice. Fills only empty cells, except `Added` and `Watchlist`, which follow the list export; leaves watch date and platform blank on new rows |
 | `--journal-start DATE` | A rating older than this marks a listed title as seen before |
+| `--as-of DATE` | With `imdb`: the day of the export, written next to the IMDb score (default today) |
 | `unfinished LIST.json` | Note titles you have not finished; the note goes when a title leaves that service's list |
 | `add "TITLE"` | Record one title, or update it if it is already there (a series is found without `--series`): `--year`, `--series`, `--rating 1-10`, `--date` (default today), `--no-date`, `--platform`, `--note` |
 | `enrich` | Add posters, local titles, genres and collections; fills only empty cells |
@@ -133,7 +136,7 @@ Exit codes: 0 done, 1 done but titles are waiting, 2 input error.
 - **On the page.** Genre buttons show a count; press one to filter, press it again to clear. The search box also finds collections, and a title it finds brings the rest of its collection with it. "By collection" shows each collection with two or more titles, oldest first. An opened card links to IMDb when the id is known. Share sends the link of a published page; for a page opened from your disk it saves a copy you can send (your notes and ratings are in it).
 - **By hand.** `Genre` and `Collection` are ordinary columns. What you type stays: `enrich` fills only empty cells, and only the collections file changes a filled one.
 
-The journal folder holds `Films.md`, `Series.md`, `Review.md`, `state.json` (what was matched) and `journal.html`. Before a table is replaced, the previous version is saved as `.bak`.
+The journal folder holds `Films.md`, `Series.md`, `Review.md`, `state.json` (what was matched) and `journal.html`. Before a table is replaced, the previous version is saved as `.bak`. The weekly run also keeps a dated copy of both tables and `state.json` under `backup/`.
 
 A provider of your own is a Python file with `make_provider()`; the interface is described at the top of [scripts/providers.py](scripts/providers.py). It runs as code, so use only files you trust.
 
@@ -152,23 +155,58 @@ It never types a password, never removes, hides or clears anything on a service,
 
 ## How it works
 
+The first run goes from the setup check to the report, and its last step offers the weekly update.
+
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"fontFamily":"Georgia, serif","primaryColor":"#1F3026","primaryTextColor":"#C7B3A3","primaryBorderColor":"#8F8E66","lineColor":"#8F8E66","edgeLabelBackground":"#1F3026","tertiaryTextColor":"#C7B3A3"}}}%%
-flowchart LR
-    N["Netflix viewing history"]:::cBase --> G["Group episodes into titles"]:::cTool
-    H["Hints: original title, year"]:::cBase --> V{"Both names on one entry, year close?"}:::cTool
-    G --> V
-    C["TMDB or your catalog"]:::cBase --> V
-    V -- "yes" --> T["Films.md and Series.md"]:::cOut
-    V -- "no" --> R["Review.md"]:::cOut
-    R --> Y{"You mark x or -"}:::cGate
-    Y -- "x" --> T
-    W["Disney+ Watch Again, 'I watched X'"]:::cBase --> K{"Name and year clear?"}:::cGate
-    K -- "yes" --> T
-    U["Continue Watching: Netflix, Disney+, HBO Max"]:::cBase --> T
-    I["IMDb watchlist and ratings exports"]:::cBase --> T
-    D["IMDb ratings dataset"]:::cBase --> P
-    T --> P["journal.html"]:::cOut
+flowchart TB
+    subgraph FIRST["First run"]
+        direction TB
+        A1["Setup check: Python, self-check, TMDB key, journal folder"]:::cTool --> A2{"You agree to what is sent to TMDB"}:::cGate
+        A2 --> A3["Your exports: Netflix history, IMDb watchlist and ratings"]:::cBase
+        A3 --> A4["Name the journal"]:::cGate
+    end
+    subgraph CHECK["Check every title from the history"]
+        direction TB
+        B1["Group episodes into titles"]:::cTool --> B2["Look up in TMDB or your own catalog"]:::cTool
+        B2 --> B4{"Export name and hinted title on one entry, year close?"}:::cTool
+        B3["Hints: original title, year"]:::cBase --> B4
+        B4 -- "no" --> B5["Review.md"]:::cOut
+        B5 --> B6{"You mark x or -"}:::cGate
+    end
+    subgraph SAID["You say: I watched X"]
+        direction TB
+        C1["Ask for your rating"]:::cGate --> C2{"Name and year clear?"}:::cGate
+        C2 -- "yes, if you use IMDb" --> C3["IMDb watchlist and your rating"]:::cOut
+        C2 -- "no" --> C4["Reported, not added"]:::cOut
+    end
+    subgraph BUILD["Fill in and build"]
+        direction TB
+        T["Films.md and Series.md"]:::cOut --> D1["Unfinished notes"]:::cTool
+        D1 --> D2["Posters, local titles, genres, collections"]:::cTool
+        D2 --> D3["Optional: empty IMDb scores from the IMDb dataset"]:::cTool
+        D3 --> D4["journal.html: search, filters, collections, Share"]:::cOut
+        D4 --> D5["Report: added, updated, waiting"]:::cOut
+    end
+    A4 --> B1
+    B4 -- "yes" --> T
+    B6 -- "x" --> T
+    A3 -- "IMDb lists" --> T
+    C2 -- "yes" --> T
+    D5 -- "first run only" --> E0
+    subgraph WEEK["Every week, in your signed-in browser, own profiles only"]
+        direction TB
+        E0{"Last step of the first run: you agree to a weekly update, pick day, time and optional parts"}:::cGate --> E1["Dated backup of the tables"]:::cTool
+        E1 --> E2["Netflix history, checked as above"]:::cBase
+        E2 --> E3["Continue Watching: Netflix, Disney+, HBO Max"]:::cBase
+        E3 --> E4["Disney+ Watch Again, added after a name and year check"]:::cBase
+        E4 --> E5["HBO Max My List, reported only"]:::cBase
+        E5 --> E6["IMDb watchlist and ratings exports"]:::cBase
+        E6 --> E7["Fill in, rebuild journal.html"]:::cTool
+        E7 --> E8["Optional: same web link, not if titles went missing"]:::cOut
+        E8 --> E9["Optional: new finished titles to your IMDb watchlist"]:::cOut
+        E9 --> E10["Weekly report: added, unfinished, waiting, IMDb watchlist, web page, unclear, not read"]:::cOut
+    end
     classDef cBase fill:#1F3026,stroke:#8F8E66,color:#C7B3A3,stroke-width:1.5px
     classDef cGate fill:#582377,stroke:#A3787B,color:#E6D9CC,stroke-width:1.5px
     classDef cTool fill:#C7B3A3,stroke:#8F8E66,color:#1D0C15,stroke-width:1.5px
@@ -222,7 +260,7 @@ Expected last line: `SELFTEST OK 87/87`. It uses invented titles and makes no ne
 ## FAQ
 
 **What leaves my computer?**
-With TMDB: title names, years and IMDb ids. With `--catalog`: nothing. The weekly task reads the services in your own browser.
+With TMDB: title names, years and IMDb ids. With `--catalog`: nothing. If you agree to them, the optional parts also send your rating and watchlist entries to IMDb and publish the page to your own link. The weekly task reads the services in your own browser.
 
 **My profile is not in English.**
 Pass `--language` (for example `de-DE`) so local names are known, `--season-word` once for each local word for season, part or episode (for example `--season-word Staffel --season-word Folge`), and give hints with the original titles.

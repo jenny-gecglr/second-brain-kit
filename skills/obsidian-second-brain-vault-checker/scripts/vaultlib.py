@@ -124,7 +124,6 @@ class Vault:
         self.unreadable = []
         self.files = walk(self.root, self.unreadable)
         known = [f for f in self.files if "." in f and f.rsplit(".", 1)[-1].lower() in OBSIDIAN_EXT]
-        self.known = known
         self.notes = [f for f in known if f.lower().endswith(".md")]
         self.by_path = {f.lower(): f for f in known}
         self.by_base = collections.defaultdict(list)
@@ -133,6 +132,13 @@ class Vault:
             self.by_base[base].append(f)
             if base.endswith(".md"):
                 self.by_base[base[:-3]].append(f)
+        # Every partial path ("b/c.md" for "a/b/c.md"), so a link is one lookup, not a search
+        # through all files. The first file wins, in the order the files were found.
+        self.by_ending = {}
+        for f in known:
+            parts = f.lower().split("/")
+            for i in range(1, len(parts) - 1):
+                self.by_ending.setdefault("/".join(parts[i:]), f)
         self.raw_bytes, self.text, self.front, self.body, self.clean = {}, {}, {}, {}, {}
         self.links_out = collections.defaultdict(set)
         self.links_in = collections.defaultdict(set)
@@ -175,10 +181,8 @@ class Vault:
         for candidate in (low, low + ".md"):
             if candidate in self.by_path:
                 return self.by_path[candidate]
-            if "/" in candidate:
-                hits = [f for f in self.known if f.lower().endswith("/" + candidate)]
-                if hits:
-                    return hits[0]
+            if candidate in self.by_ending:
+                return self.by_ending[candidate]
         base = low.split("/")[-1]
         if "/" not in low and base in self.by_base:
             return sorted(self.by_base[base], key=lambda f: (len(f), f))[0]

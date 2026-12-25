@@ -9,6 +9,7 @@ Goal: a working vault, opened in Obsidian, with an AI agent that has read the ru
 | Obsidian | reads and edits the vault (plain markdown files) | check the Obsidian pricing page for current terms | download and install |
 | Claude Code | the agent that maintains the wiki | needs a paid Claude plan or a Console account (the free plan does not include it) | sign-up, sign-in, payment |
 | Python 3.8+ | runs the check scripts | free | install |
+| A cloud folder: Google Drive, OneDrive or Dropbox | required, for the daily backup ([12](12-backup.md)) | check how much free space your plan has | sign-up, sign-in |
 | ChatGPT (Codex) | optional second agent in the same vault (step 7) | see the plan table in step 7 | sign-up, sign-in, payment |
 | Git for Windows | optional, lets Claude Code use a Bash shell | free | install |
 
@@ -84,7 +85,7 @@ Expected: `VAULT DOCTOR: ERROR 0 | WARNING 0 | INFO 0`. Open `outputs/vault-doct
 
 You can copy the part `-I -X utf8` without thinking about it. `-X utf8` makes Python read letters such as `é` correctly, and `-I` keeps it from loading other Python files by accident.
 
-If you get this, the base is done and Claude Code is connected. To let ChatGPT work in the same vault, do step 7. If you do not need that, go on to [02. Vault structure](02-vault-structure.md), then import your sources one by one (04 to 09).
+If you get this, the base is done and Claude Code is connected. To let ChatGPT work in the same vault, do step 7. If you do not need that, go on to [02. Vault structure](02-vault-structure.md), set up the daily backup to a cloud folder ([12](12-backup.md), required), then bring in only the sources you use, one by one (04 to 09).
 
 ## Step 7. Connect ChatGPT to the same vault (optional)
 You do not build a second vault. ChatGPT opens the folder you already have and follows the same `AGENTS.md`. This guide uses **Codex**, the part of ChatGPT that loads `AGENTS.md` from your folder by itself. You sign in with your ChatGPT account.
@@ -157,9 +158,9 @@ python -I -X utf8 tools/recent_sessions.py --long
 
 Your old ChatGPT conversations do not come in with this step. To import them, see [05. ChatGPT history](05-chatgpt-history.md).
 
-Set up the daily backup now, it takes two minutes: [12. Backup](12-backup.md).
+Required: set up the daily backup to a cloud folder now, it takes two minutes: [12. Backup](12-backup.md).
 
-Next: [02. Vault structure](02-vault-structure.md), then import your sources one by one (04 to 09).
+Next: [02. Vault structure](02-vault-structure.md), then bring in only the sources you use, one by one (04 to 09).
 
 For what to say every day, see [17. Daily use](17-daily-use.md).
 

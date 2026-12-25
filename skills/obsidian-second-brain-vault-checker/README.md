@@ -50,7 +50,7 @@ RESULT: 1 folder(s) with work that the log does not mention
 | | Daily check | Deep clean |
 |---|---|---|
 | Command | `check` | `deep`, then `kept` after the edits |
-| When | After a batch of notes, or before a session ends | When instruction files have grown, or before a reorganisation |
+| When | After a batch of notes, before a session ends, or about once a week | When instruction files have grown, or before a reorganisation |
 | What it reads | The vault | The vault, plus files you name with `--also` |
 | What you get | Findings from 21 rules | The same 21 rules, four review rules and the size of the instruction files |
 
@@ -131,7 +131,7 @@ python -B -X utf8 scripts/vault_lint.py check "path/to/your/vault"
 python -B -X utf8 scripts/vault_lint.py snapshot "path/to/your/vault"
 ```
 
-`snapshot` is the only command that writes into the vault by itself: one hidden file, `.vaultlint-raw.json`, with the size and SHA-256 of each raw file.
+`snapshot` is the only command that writes into the vault by itself: one hidden file, `.vaultlint-raw.json`, with the size and SHA-256 of each raw file. Take it while the raw files are known to be good, and again only after you added raw files on purpose.
 
 ## Options
 
@@ -165,7 +165,7 @@ mkdir -p ~/.claude/skills
 cp -r second-brain-kit/skills/obsidian-second-brain-vault-checker ~/.claude/skills/
 ```
 
-Then ask "check my vault" or "do a deep clean". The skill runs the script, reports, proposes fixes and waits for your approval before changing anything.
+Then ask "check my vault" or "do a deep clean". The skill runs the script, reports, proposes fixes and waits for your approval before changing anything. After the approved fixes it runs the check again and, if your vault has a log, adds one line to it.
 
 ## Why this exists
 
@@ -175,30 +175,35 @@ A vault that an agent maintains grows faster than anyone reads it. The damage is
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"fontFamily":"Georgia, serif","primaryColor":"#1F3026","primaryTextColor":"#C7B3A3","primaryBorderColor":"#8F8E66","lineColor":"#8F8E66","edgeLabelBackground":"#1F3026","tertiaryTextColor":"#C7B3A3"}}}%%
-flowchart LR
-    V["Vault folder"]:::cBase --> S["vault_lint.py check"]:::cTool
-    V --> U["vault_lint.py unlogged"]:::cTool
-    V --> D["vault_lint.py deep"]:::cTool
-    A["--also files outside the vault"]:::cBase --> D
-    C[".vaultlint.json (optional)"]:::cBase --> S
-    C --> D
-    M[".vaultlint-raw.json snapshot"]:::cBase --> S
-    M --> D
-    S --> R["errors, warnings, info, not checked"]:::cOut
-    U --> W["work with no log line"]:::cOut
-    D --> R
-    D --> I["instruction sizes, review candidates"]:::cOut
-    R --> H{"You approve each fix"}:::cGate
-    W --> H
-    I --> H
-    H --> F["Back up, fix, then run again"]:::cBase
-    F --> K["vault_lint.py kept"]:::cTool
-    K --> L["old lines missing from the new files"]:::cOut
+flowchart TB
+    S1["Set up: run the tests, name your folders in .vaultlint.json"]:::cBase --> S2["snapshot, after your yes: remember the raw files"]:::cTool
+    S2 --> Q{"Which mode?"}:::cGate
+    Q -->|"Daily check"| D1["check: 21 rules"]:::cTool
+    D1 --> D2["unlogged: work missing from the log"]:::cTool
+    D2 --> D3["Report: top three findings, errors, warnings, info, not checked"]:::cOut
+    D3 -->|"a raw file changed or was deleted"| X["Stop and tell you at once, propose a restore from backup"]:::cOut
+    X --> D4
+    D3 --> D4{"You approve each fix"}:::cGate
+    D4 --> D5["Make only the approved fixes"]:::cBase
+    D5 --> D6["check and unlogged again: new counts"]:::cTool
+    D6 --> D7["snapshot again, only if raw files were added on purpose"]:::cTool
+    D7 --> L["One line in the log"]:::cOut
+    Q -->|"Deep clean"| C1["deep, with --also for files outside the vault: the same 21 rules, four review rules, instruction sizes"]:::cTool
+    C1 --> C2["Open the files and review the candidates"]:::cBase
+    C2 --> C3{"You approve one list of changes"}:::cGate
+    C3 --> C4["Copy every file on the list to a backup outside the vault"]:::cBase
+    C4 --> C5["Make only the approved edits"]:::cBase
+    C5 --> C6["kept: is every old line in the new files?"]:::cTool
+    C6 -->|"a line got lost"| C5
+    C6 -->|"every missing line explained"| C7["deep again: compare before and after"]:::cTool
+    C7 --> L
     classDef cBase fill:#1F3026,stroke:#8F8E66,color:#C7B3A3,stroke-width:1.5px
     classDef cGate fill:#582377,stroke:#A3787B,color:#E6D9CC,stroke-width:1.5px
     classDef cTool fill:#C7B3A3,stroke:#8F8E66,color:#1D0C15,stroke-width:1.5px
     classDef cOut fill:#77732C,stroke:#C7B3A3,color:#F2E8DD,stroke-width:1.5px
 ```
+
+The commands do the checking. The report, the edits, the backup and the log line are the work of your agent, or yours if you run the script by hand.
 
 `check` runs the first two groups in one pass. `deep` runs all three (`vault_lint.py rules` lists all 25):
 
@@ -254,7 +259,7 @@ python -B -I -X utf8 scripts/selftest.py
 python -B -I -X utf8 scripts/test_deep.py
 ```
 
-The first covers the daily check and ends with `SELFTEST OK 58/58`. The second covers `deep`, `--also` and `kept`, reports `Ran 10 tests` and ends with `OK`. Both build their own small vaults in a temporary folder.
+The first covers the daily check and ends with `SELFTEST OK 60/60`. The second covers `deep`, `--also` and `kept`, reports `Ran 10 tests` and ends with `OK`. Both build their own small vaults in a temporary folder.
 
 ## FAQ
 
@@ -295,11 +300,12 @@ No. A log or an instructions file without links is normal. Info lines are there 
 - `kept` checks that a line exists somewhere in the new files. It does not check order, context or how often the line appeared. A backup kept inside a `--new` folder is left out of the new side, so it cannot prove itself.
 - Reports contain file names and the `--also` paths as you typed them. Read a report before you share it.
 
-## What's new in v1.1.1
+## What's new in v1.1.2
 
-- An index that is split into parts is understood: a page listed in a part counts as listed. A part is a page with `type: index` in its frontmatter that the index links to, directly or through another part.
-- A short index part is no longer reported by `near-empty`.
-- Five new test cases for split indexes. The other rules are unchanged.
+- Links written with part of a path (`[[area/Note]]`) are looked up in a table instead of searched for in the whole file list. On a generated vault of 2,000 notes with 12,000 such links, reading the vault went from about 17 seconds to about 1. The findings are the same.
+- The skill names the three most important findings first, reports a changed source file at once and writes one log line at the end.
+- The diagram shows every step of both modes, in order.
+- Two new test cases for links with part of a path.
 
 Earlier versions: see the GitHub Releases page.
 

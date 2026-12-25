@@ -133,8 +133,10 @@ def check(note, root):
     step = sections.get("Next step", [])
     if len(step) > 1:
         out.append(("H06", "next step must be one line, found %d" % len(step)))
-    for line in sections.get("Decisions made for the user", []):
-        if line.startswith(("-", "*")) and not NONE_LINE.match(line) \
+    decisions = sections.get("Decisions made for the user", [])
+    bullets = [line for line in decisions if line.startswith(("-", "*"))]
+    for line in bullets or decisions:   # next to bullets, a plain line continues one
+        if not NONE_LINE.match(line) \
                 and not re.search(r"\bbecause\b|\breason:", line, re.I):
             out.append(("H07", "decision without a reason: %s" % line[:80]))
     return out

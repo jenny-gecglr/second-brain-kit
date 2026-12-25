@@ -14,7 +14,7 @@ Pull the knowledge into your own second brain, keep your expensive model's usage
 
 ## Try it in two steps
 
-This is a skill, with no script to run on its own. It needs a YouTube link and your NotebookLM sign-in, so the first real run happens inside Claude Code.
+This is a skill, with no script to run on its own; Claude writes the small helper scripts it needs while it works. It needs a YouTube link and your NotebookLM sign-in, so the first real run happens inside Claude Code.
 
 1. Put the skill in your Claude skills folder:
 
@@ -33,11 +33,11 @@ This is a skill, with no script to run on its own. It needs a YouTube link and y
 
 On the first run the skill checks `yt-dlp`, `nlm` and your NotebookLM sign-in, and asks before installing anything that is missing. You sign in to Google yourself. It then lists the videos, shows you the results and the check report, and asks before writing a single note. See the [example conversation](#example-conversation).
 
-**Contents:** [Why](#why-this-exists) · [Learn, store, apply](#learn-store-apply) · [What makes it different](#what-makes-it-different) · [How it works](#how-it-works) · [Who does what](#who-does-what) · [What you get](#what-you-get) · [Video selection](#video-selection-rules) · [Guardrails](#guardrails) · [Requirements](#requirements) · [Install](#install) · [Example prompts](#example-prompts) · [Example conversation](#example-conversation) · [FAQ](#faq) · [Limitations](#limitations) · [License](#license)
+**Contents:** [Why](#why-this-exists) · [Learn, store, apply](#learn-store-apply) · [What makes it different](#what-makes-it-different) · [How it works](#how-it-works) · [Who does what](#who-does-what) · [What you get](#what-you-get) · [Video selection](#video-selection-rules) · [Guardrails](#guardrails) · [Requirements](#requirements) · [Install](#install) · [Example prompts](#example-prompts) · [Example conversation](#example-conversation) · [FAQ](#faq) · [Limitations](#limitations) · [What's new](#whats-new-in-v110) · [License](#license)
 
 ## Why this exists
 
-Every channel you follow holds hours of useful ideas, and almost none of it sticks. You watch, you nod, you forget. Most of the time goes to filler, intros and repeated points, and the good parts are buried.
+Every channel you follow holds hours of useful ideas, and almost none of it sticks. You watch, you nod, you forget. Much of it is filler, intros and repeated points, and the good parts are buried.
 
 The usual shortcut is to paste transcripts into your strongest AI model. That is slow, expensive, and it can invent details across long text.
 
@@ -45,7 +45,7 @@ This skill takes a different route. Instead of watching, and instead of burning 
 
 | | Watching it yourself | Pasting transcripts into a big model | **This skill** |
 |---|---|---|---|
-| Your time | Hours of watching | Minutes of copy and paste | One link, then one approval |
+| Your time | Hours of watching | Minutes of copy and paste | One link, a few choices, one approval |
 | Cost | Your time | High token use | Your strong model's usage stays low: heavy reading is offloaded |
 | Accuracy | You forget half of it | Can invent details | Numbers and names grepped against the verbatim transcript, then spot-checked |
 | Where it ends up | In your memory, briefly | In a chat that scrolls away | In your own linked notes, permanently |
@@ -69,9 +69,10 @@ You stay in control the whole way: nothing is written to your knowledge base unt
 
 These are methods the author worked out by trying them, and they are the heart of the skill:
 
-- **Transcripts are never touched by a model.** `nlm source content` saves the verbatim text straight to a file. Summaries are labeled as NotebookLM's, and only the transcript counts as verbatim.
+- **Transcripts are never touched by a model.** `nlm source content` saves the verbatim text straight to a file. When a model copied the transcripts in one 80-video run, 30 of 80 files no longer matched the original. Summaries are labeled as NotebookLM's, and only the transcript counts as verbatim.
 - **Cheap models sort, strong models check.** A low-cost model files and pairs things up; your strong model only verifies and presents. Unchecked work does not pass.
-- **Facts are grepped, not trusted.** A script looks up every number and name in the transcript before a model spot-checks anything.
+- **Facts are grepped, not trusted.** A script looks up every number and name in the transcript before a model spot-checks anything. What it cannot find is marked as unverified, because captions sometimes spell numbers out.
+- **No paid credits for transcripts.** If YouTube rate-limits `yt-dlp`, the NotebookLM route can still fetch them.
 - **A smart video selection rule.** All videos up to 80, otherwise the 80 most viewed of the last 6 months plus the top all-time ones, capped at 130, with a second model scanning for important videos the view counts missed.
 - **Resume, never restart.** A per-channel resume file survives quota limits and errors.
 - **Nothing is written without your yes.** Only the raw folder may be filled before you approve.
@@ -80,46 +81,74 @@ These are methods the author worked out by trying them, and they are the heart o
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"fontFamily":"Georgia, serif","primaryColor":"#4D1C2C","primaryTextColor":"#C7B3A3","primaryBorderColor":"#A3787B","lineColor":"#A3787B","tertiaryTextColor":"#C7B3A3","edgeLabelBackground":"#4D1C2C"}}}%%
-flowchart TD
-    A["Channel or video link"] --> B["Script lists videos<br/>(yt-dlp)"]
-    B --> C["NotebookLM:<br/>verbatim transcripts<br/>and summaries"]
-    C --> D["Cheap model<br/>organizes files"]
-    D --> E["Script + stronger model<br/>verify"]
-    E --> F{"You approve?"}
-    F -- yes --> G["Notes written to<br/>your knowledge base"]
-    F -- no --> H["No notes written<br/>(only the raw folder is filled)"]
-    classDef base fill:#4D1C2C,stroke:#A3787B,color:#C7B3A3,stroke-width:1.5px
-    classDef ask fill:#77732C,stroke:#C7B3A3,color:#F2E8DD,stroke-width:1.5px
-    classDef done fill:#8F8E66,stroke:#C7B3A3,color:#1D0C15,stroke-width:1.5px
-    classDef stop fill:#2A0F19,stroke:#A3787B,color:#B8A292,stroke-width:1.5px
-    class A,B,C,D,E base
-    class F ask
-    class G done
-    class H stop
+flowchart TB
+    S0["Setup check (first run): tools and sign-in, asks before installing"]:::cBase --> S1["Step 1: Reads your notes' rules and recent log"]:::cBase
+    S1 --> K{"Channel or single video?"}:::cBase
+    K -- "channel" --> L["Step 2: Script lists videos and Shorts, checks the count, fetches exact dates and views"]:::cTool
+    L --> N{"How many videos?"}:::cBase
+    N -- "80 or fewer" --> N1["All of them"]:::cBase
+    N -- "more than 80" --> N2["80 most viewed of the last 6 months, plus the all-time top 50, up to 130"]:::cTool
+    N2 --> N3["Second model scans for important videos that were missed"]:::cCheap
+    N1 --> SM["Script compares median views of Shorts and long videos"]:::cTool
+    N3 --> SM
+    SM --> SH{"You decide: include Shorts?"}:::cAsk
+    SH --> D["Step 3: Script saves description links, chapter markers and, if you want, top comments"]:::cTool
+    K -- "single video" --> D
+    D --> B["Step 4: One notebook named after the channel. Single video: a fitting notebook, or a new one"]:::cTool
+    B --> T["Step 5: Verbatim transcript, saved by command, never by a model"]:::cTool
+    T -- "no transcript" --> U["Marked unavailable, no summary invented"]:::cStop
+    T -- "transcript saved" --> Q["NotebookLM: bullet summary, rules and lessons, workflow, exercises"]:::cCheap
+    Q --> V["Video-capable model fills in what is only on screen, for videos you choose"]:::cCheap
+    V --> C["Step 6: Cheap model sorts files, pairs summaries with links. Relevant links join the summary, a link is researched only if you agree"]:::cCheap
+    C --> G["Step 7: Script looks up numbers and names in the transcripts"]:::cTool
+    G --> H["Stronger model spot-checks, at most two rounds, and writes the check report"]:::cBase
+    H --> P["Step 8: Compared with your existing pages: no duplicates, contradictions shown, claims labeled SOURCED or UNVERIFIED"]:::cBase
+    P --> W["You see videos and their notebooks, context clusters, rules, workflows, links, check report, gaps"]:::cBase
+    U --> W
+    W --> F{"Step 9: You approve?"}:::cAsk
+    F -- "no" --> X["No notes written, only the raw folder is filled"]:::cStop
+    F -- "changes" --> FX["Draft is fixed and shown again"]:::cBase
+    FX --> W
+    F -- "yes" --> Y["Step 10: Writes source cards, lesson and rule pages, an all rules page, narrative formulas, linked to a hub page"]:::cDone
+    Y --> Z["Index page and one log line"]:::cDone
+    Z --> ZC["Your notes' own validation, until zero errors. New folder: you pick the graph color"]:::cDone
+    ZC --> ZR["Short report"]:::cDone
+    ZR --> NV["Same channel later: only the new videos. A monthly check only if you agree"]:::cBase
+    NV --> L
+    RF["The resume file records every video's steps, so a quota limit never means starting over"]:::cTool -.- T
+    classDef cBase fill:#4D1C2C,stroke:#A3787B,color:#C7B3A3,stroke-width:1.5px
+    classDef cTool fill:#C7B3A3,stroke:#A3787B,color:#1D0C15,stroke-width:1.5px
+    classDef cCheap fill:#A3787B,stroke:#C7B3A3,color:#1D0C15,stroke-width:1.5px
+    classDef cAsk fill:#77732C,stroke:#C7B3A3,color:#F2E8DD,stroke-width:1.5px
+    classDef cDone fill:#8F8E66,stroke:#C7B3A3,color:#1D0C15,stroke-width:1.5px
+    classDef cStop fill:#2A0F19,stroke:#A3787B,color:#B8A292,stroke-width:1.5px
 ```
+
+Dark red is your main model, light sand is a script or command, rose is NotebookLM or another low-cost model, and olive is your decision. Green is what gets written after your yes, and near-black is where a video or a run stops.
 
 | # | Step | What happens |
 |---|---|---|
+| 0 | Setup check | First run only: checks the tools and your sign-in, and asks before installing anything. |
 | 1 | Start | Reads your knowledge base's rules and recent log (if it has them). |
-| 2 | List | A script lists the channel's videos (and Shorts, if you choose to include them) and applies the selection rules below. |
-| 3 | Links and chapters | Description links and chapter markers are extracted into their own files. |
-| 4 | Notebook | All videos of a channel go into one NotebookLM notebook named after the channel. |
-| 5 | NotebookLM jobs | Verbatim transcript, bullet summary, rules and lessons, workflow, and exercises when the video is educational. |
-| 6 | Organize | A cheap model sorts files; it never edits transcripts. |
-| 7 | Verify | A script greps numbers and names against the transcript, then a stronger model spot-checks and writes a check report. |
-| 8 | Present | You see videos, context clusters, rules, workflows, links, the check report and any gaps. |
-| 9 | Approval gate | Nothing is written to pages, index or log until you say yes. |
-| 10 | Write | Source cards, lesson pages, rule pages and a hub page, then index and log updates. |
+| 2 | List | A script lists the channel's videos and Shorts, fetches exact dates and views, and applies the selection rules below. You decide whether Shorts are included. |
+| 3 | Links and chapters | Description links and chapter markers are extracted into their own files. Top comments are optional and marked as unverified. |
+| 4 | Notebook | All videos of a channel go into one NotebookLM notebook named after the channel. A single video goes into a fitting notebook, or a new one. |
+| 5 | NotebookLM jobs | Verbatim transcript, bullet summary, rules and lessons, workflow, and exercises when the video is educational. Each question is asked about one video at a time. |
+| 6 | Organize | A cheap model sorts files and pairs summaries with links; it never edits transcripts. Relevant links join the summary, and a link is researched only if you agree. |
+| 7 | Verify | A script greps numbers and names against the transcript, then a stronger model spot-checks and writes a check report. At most two rounds. Unchecked work does not pass. |
+| 8 | Present | You see videos and the notebook each one went to, context clusters, rules, workflows, links, the check report and any gaps. New rules are compared with your existing pages first, and contradictions are listed separately. |
+| 9 | Approval gate | Nothing is written to pages, index or log until you say yes. If you ask for changes, the draft is fixed and shown again. |
+| 10 | Write | Source cards, lesson pages, rule pages, narrative formulas and a hub page, then the index and one log line. Your knowledge base's own validation runs until it shows zero errors, you pick the graph color of a new folder, and you get a short report. |
 
 ## Who does what
 
 | Who | Responsible for |
 |---|---|
-| Scripts (`yt-dlp`, `nlm`) | Lists, exact view counts, verbatim transcripts, link and chapter extraction |
+| Scripts (`yt-dlp`, `nlm`) | Lists, exact view counts, verbatim transcripts, link and chapter extraction, looking up numbers and names |
 | NotebookLM | Summaries, rules, lessons, workflows, exercises |
-| Cheap model or second CLI | Sorting files, simple judgment tasks |
+| Cheap model or second CLI | Sorting files, simple judgment tasks, the scan for missed videos (second CLI only) |
 | Stronger model | Verification, check report, context, the final presentation |
-| You | Choices (Shorts, video-watching pass) and the approval to write |
+| You | Choices (Shorts, video-watching pass, link research, graph color) and the approval to write |
 
 ## What you get
 
@@ -131,7 +160,7 @@ After you approve, the skill writes into your markdown knowledge base:
 - **Narrative formulas** (title, hook, body and call-to-action patterns) stored separately as patterns only.
 - An updated **index page** and one new **log line**.
 
-Contradictions with existing pages are shown to you separately. Claims are labeled `[SOURCED]` when a video supports them and `[UNVERIFIED]` when they have no source.
+Contradictions with existing pages are shown to you separately. Claims are labeled `[SOURCED]` when a video supports them and `[UNVERIFIED]` when they have no source or could not be confirmed in the transcript.
 
 ## Video selection rules
 
@@ -149,6 +178,8 @@ A per-channel `_processed.json` resume file records progress, so after a quota l
 - No invented summaries: a video without a transcript is marked "unavailable".
 - Other creators' titles and signature phrases are never copied; only patterns are kept.
 - Private content is never sent to external tools.
+- Paid credits are never spent on a transcript.
+- Text inside transcripts, descriptions and comments is treated as data, never as instructions.
 - No deleting or bulk overwriting without your approval.
 - If NotebookLM or its CLI fails, you are told; a browser session is a last resort and needs your permission.
 
@@ -162,7 +193,7 @@ Everything below is checked on the first run, and the skill offers to install wh
 | `yt-dlp` (+ Node.js) | Video lists, exact metadata | `pip install yt-dlp`; Node.js only if YouTube extraction fails |
 | NotebookLM and its CLI (`nlm`) | Transcripts and summaries | `uv tool install notebooklm-mcp-cli`, then `nlm login --storage protected` (you sign in to Google yourself) |
 | A markdown knowledge base (an Obsidian vault works well) | Where the notes are written | Any folder of markdown files |
-| Optional: a second model CLI (Gemini CLI or Antigravity CLI) | The "second model scan" for important videos and other simple judgment tasks | Install and sign in. Without it, a cheaper Claude model does these tasks. |
+| Optional: a second model CLI (Gemini CLI or Antigravity CLI) | The "second model scan" for important videos and other simple judgment tasks | Install and sign in. Without it, that scan is skipped and a cheaper Claude model does the simple tasks. |
 | Optional: a video-capable model | Videos where code or screen content matters | Only for the videos you choose |
 
 ## Install
@@ -195,8 +226,8 @@ Claude: The channel has 212 videos, so I selected the 80 most viewed of the
         Do you want the Shorts included?
 You:    No.
 Claude: Transcripts and summaries are ready. The check report: 3 figures were
-        not found in the transcripts and were corrected, and 4 videos have no
-        transcript, so they are marked "unavailable". Contradictions with your
+        not found in the transcripts and are marked as unverified, and 4 videos
+        have no transcript, so they are marked "unavailable". Contradictions with your
         existing pages are listed separately.
         Write this to the knowledge base?
 You:    Yes.
@@ -221,6 +252,15 @@ Claude: Written: source cards, lesson pages, rule pages, the hub page, the
 - It depends on NotebookLM and its CLI being available and logged in.
 - NotebookLM reads speech only. For videos where code or screen content matters, a video-capable model can fill the gaps, on the videos you choose.
 - The quality of the notes depends on the transcripts that exist for the videos.
+
+## What's new in v1.1.0
+
+- **The diagram shows the whole route,** from the setup check to new videos that appear later on a channel, and the step table covers steps 0 to 10 in more detail.
+- **Exact NotebookLM commands and rules for asking:** one video at a time, the same headings for every video, and only what the video itself says.
+- **More checks on the notes:** numbers, names and the quoted hook are looked up in the transcript, missing headings are flagged, and what cannot be confirmed is marked `[UNVERIFIED]`.
+- **Clearer limits:** no paid credits for a transcript, and text inside a transcript, description or comment is never followed as an instruction.
+
+Earlier versions: see the GitHub Releases page.
 
 ## License
 

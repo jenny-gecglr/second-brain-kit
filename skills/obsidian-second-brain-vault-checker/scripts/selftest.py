@@ -19,6 +19,7 @@ sys.path.insert(0, HERE)
 import make_demo_vault          # noqa: E402
 import rules                    # noqa: E402
 import vault_lint               # noqa: E402
+import vaultlib                 # noqa: E402
 
 CASES = []
 TEXT = "This note has enough real text to count as a note with content, well over eighty characters long."
@@ -175,6 +176,21 @@ with tempfile.TemporaryDirectory() as root:
     got = findings(root).get("not-in-index", [])
     case("split index: a part the index does not link to is reported and does not count",
          "`wiki/First part.md`" in got and "`wiki/Alpha.md`" in got)
+
+# links written with only the end of the path
+with tempfile.TemporaryDirectory() as root:
+    clean_vault(root)
+    write(root, "wiki/one/plans/Roof.md", GOOD_PAGE % ("Roof", "Alpha"))
+    write(root, "wiki/two/plans/Roof.md", GOOD_PAGE % ("Roof", "Alpha"))
+    write(root, "wiki/one/plans/beds.canvas", "{}")
+    write(root, "wiki/Links.md", GOOD_PAGE % ("Links", "plans/Roof")
+          + "[[two/plans/roof.md]] [[plans/beds.canvas]] [[lans/Roof]] [[three/plans/Roof]]\n")
+    vault = vaultlib.Vault(root, vaultlib.load_config(root))
+    case("partial path: the first file wins, a longer path picks its own file",
+         vault.links_out["wiki/Links.md"] == {"wiki/one/plans/Roof.md", "wiki/two/plans/Roof.md",
+                                              "wiki/one/plans/beds.canvas"})
+    case("partial path: half a folder name or a wrong folder is broken",
+         set(vault.ghosts) == {"lans/Roof", "three/plans/Roof"})
 
 # snapshot must not silently accept a changed source
 with tempfile.TemporaryDirectory() as root:
